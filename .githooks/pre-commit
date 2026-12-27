@@ -1,0 +1,3 @@
+#!/bin/sh
+# a commit goes through only when the tests pass (includes the chapter check on every paper)
+exec node --test tests/
