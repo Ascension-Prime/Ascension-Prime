@@ -2,11 +2,10 @@
    Every device logged in to the same account loads from it and saves to it. The device keeps its own copy first, so clicks
    stay instant and the app works offline. Two devices that both changed are joined with mergeProfiles (merge.js), so
    neither loses anything.
-   The unlock password (salt and hash) never goes online here, and what comes down never replaces the one on this device.
    The key in prime.js is Supabase's publishable key: it is meant to be public, and opens nothing without a login. */
 (function(){
   const URL_=(window.PRIME||{}).url||'', PUB=(window.PRIME||{}).key||''; // prime.js
-  const CK='ascension.cloud', PK='ascension.cloud.pkce', EVERY=60000, BUSY=2*60000, web=/^https?:/.test(location.protocol)&&!!URL_;
+  const CK='ascension.cloud', PK='ascension.cloud.pkce', EVERY=60000, BUSY=2*60000, web=/^https?:/.test(location.protocol)&&!!URL_&&!window.SAMPLE;
   // {uid,email,access,refresh,exp,epoch,tests,at,stop}
   const get=()=>{try{return JSON.parse(localStorage.getItem(CK))||{}}catch(e){return{}}};
   const put=p=>{const c=Object.assign(get(),p);localStorage.setItem(CK,JSON.stringify(c));return c};
@@ -42,25 +41,24 @@
     const q=new URLSearchParams(location.search),code=q.get('code'),v=localStorage.getItem(PK);
     if(!v||!(code||q.get('error')))return;
     localStorage.removeItem(PK);history.replaceState(null,'',location.pathname);
-    const free=S&&S.setup&&!S.locked&&!S.active&&!S.practice&&view!=='setup'&&!document.body.classList.contains('locked');
-    if(free)go('settings');
-    if(!code)return plainToast('Google login was not finished.');
+    if(!code)return Login.note(/not registered/i.test(q.get('error_description')||'')?'not registered':'Google login was not finished. Please try again.');
     busy='Logging in…';paint();
     try{
       const t=await post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:v});
-      if(get().uid!==t.user.id)localStorage.removeItem(CK);
+      const was=get().uid;if(was!==t.user.id)localStorage.removeItem(CK);
+      if(was&&was!==t.user.id){S=blank();saveNow();boot()} // someone else on this browser: their progress is their own, and stays online
       keep(t);put({uid:t.user.id,email:t.user.email,stop:get().stop==='locked'?'locked':null}); // only the backend opens a locked app
       rev=done=null;
-    }catch(e){plainToast('Login did not work. Please try again.')}
+    }catch(e){busy='';return Login.note('Login did not work. Please try again.')}
     busy='';paint();
   }
   function logout(quiet){
     const a=get().access;put({access:null,refresh:null});paint();if(!quiet)plainToast('Logged out. Your progress here is unchanged.');
+    if(!quiet)Login.check();
     if(a)fetch(URL_+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:PUB,Authorization:'Bearer '+a}}).catch(()=>{});
   }
 
   // ---------- loading and saving ----------
-  const snapshot=()=>{const o=JSON.parse(JSON.stringify(S));if(o.setup){delete o.setup.salt;delete o.setup.hash}return o};
   const idle=()=>!S.active&&!S.practice;
   const bare=()=>!S.tests.length&&!S.xp&&!Object.keys(S.review).length&&!(S.study&&S.study.sessions.length);
   // bring an online version into this device; an open test or practice set stays exactly as it is
@@ -95,7 +93,7 @@
       if(saveT)saveNow();
       const mark=S.updatedAt||0;if(done===mark)return put({at:Date.now(),tests:S.tests.length});
       let r;
-      try{r=await rpc('rv_save_progress',{p_data:snapshot(),p_rev:rev,p_epoch:c.epoch})}
+      try{r=await rpc('rv_save_progress',{p_data:S,p_rev:rev,p_epoch:c.epoch})}
       catch(e){if(e.message==='locked')return put({stop:'locked'});throw e}
       if(r.ok){rev=r.rev;done=mark;return put({at:Date.now(),tests:S.tests.length})}
       if(r.why!=='newer')return put({stop:'paused'});
@@ -111,6 +109,7 @@
       try{await sync(asked||pull);failed='';if(asked)plainToast(get().stop?'Online storage is paused.':'Your progress is saved online.')}
       catch(e){
         if(/other app/.test(e.message)){logout(true);failed='other'}else failed=e.out?'':'net';
+        if(e.out||failed==='other')Login.check();
         if(asked)plainToast(e.out?'Please log in again.':'Could not save online just now.');
       }
     };
@@ -123,6 +122,7 @@
     if(timer&&due<=at)return;clearTimeout(timer);due=at;timer=setTimeout(()=>{timer=null;copy()},at-Date.now());
   }
   // is the online copy working?
+  window.Cloud={me:get,token,rpc,login,logout,copy:()=>copy(false,true)}; // login.js and the Rivalry page
   window.cloudMain=()=>{const c=get();return web&&!!c.refresh&&!c.stop&&!failed&&rev!=null};
 
   // ---------- Settings card ----------
@@ -145,7 +145,7 @@
 
   if(web){
     const _save=saveNow;saveNow=function(){_save();queue()};
-    back().then(()=>copy(false,true));
+    back().then(()=>{if(get().refresh)Login.check();copy(false,true)});
     setInterval(()=>{if(S&&S.setup&&(failed||get().stop||(!document.hidden&&idle()&&Date.now()-lastPull>=EVERY-1000)))copy(false,true)},EVERY);
     addEventListener('online',()=>copy(false,true));
     document.addEventListener('visibilitychange',()=>{if(!S||!S.setup)return;document.hidden?setTimeout(()=>copy(),400):copy(false,true)});

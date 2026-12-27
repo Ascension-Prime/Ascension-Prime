@@ -14,6 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&family=Google+Sans+Code:wght@400..600&display=swap" rel="stylesheet">
+<script>/* the sample (demo.js): this window keeps nothing, so made-up progress never mixes with real progress */
+if(/[?&]sample\b/.test(location.search)&&parent!==window){window.SAMPLE=1;(function(){var m={},look='ascension.prefs';try{var v=localStorage.getItem(look);if(v)m[look]=v}catch(e){}
+Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}}})})()}</script>
 <script>(function(){var d=document.documentElement;d.classList.add('m-enter');setTimeout(function(){d.classList.remove('m-enter')},1400);try{var p=JSON.parse(localStorage.getItem('ascension.prefs')||'{}');d.dataset.theme=p.theme&&p.theme!=='auto'?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.size=p.size||'m';if(p.motion==='off')d.dataset.motion='off'}catch(e){d.dataset.theme='light'}})()</script>
 <title>Ascension: NEET past-paper practice</title>
 <style>
@@ -123,9 +126,6 @@ body[data-mode=exam] #nav,body[data-mode=gate] #nav{display:none}
 .mark{display:inline-block;flex:none;width:22px;height:22px;background:var(--p-action);-webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat}
 /* the brand mark is the full-colour Ascension logo (icons/logo.svg), not a single-colour glyph */
 .mark[data-mark="stack"],.gate-brand .mark[data-mark="stack"]{background:url(icons/logo.svg?v=2) center/contain no-repeat;-webkit-mask:none;mask:none;width:28px;height:28px;transform:translateY(-10%)}
-/* the setup page: the logo alone, large and centred */
-.gate-logo{display:flex;justify-content:center;padding:0 0 36px}
-.gate-logo .mark[data-mark="stack"]{width:132px;height:132px;transform:none}
 .mark[data-mark="old-stack"]{--mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2.5' width='20' height='5.5' rx='2.75'/%3E%3Crect x='2' y='9.25' width='14' height='5.5' rx='2.75'/%3E%3Crect x='2' y='16' width='8' height='5.5' rx='2.75'/%3E%3C/svg%3E")}
 .brand{padding:0 12px 28px;display:flex;align-items:center;gap:10px}
 .brand b{font:500 20px/1 var(--font-display);letter-spacing:-.03em}
@@ -387,7 +387,7 @@ body.locked #app{filter:grayscale(1);opacity:.5;pointer-events:none}
 /* ---------- the entrance: the first view arrives once on load ---------- */
 @media (prefers-reduced-motion:no-preference){
   html.m-enter #main>.page-head h1{animation:enter-h .7s var(--m-ease-enter) both}
-  html.m-enter #main>.page-head>p,html.m-enter #main>.page-head>.eyebrow,html.m-enter #main>.gate-brand,html.m-enter #main>.gate-logo{animation:enter-p .52s var(--m-ease-enter) .12s both}
+  html.m-enter #main>.page-head>p,html.m-enter #main>.page-head>.eyebrow,html.m-enter #main>.gate-brand{animation:enter-p .52s var(--m-ease-enter) .12s both}
   html.m-enter #main>.page-head~*{animation:enter-p .52s var(--m-ease-enter) .3s both}
 }
 @keyframes enter-h{from{transform:translateY(.45em);opacity:0}to{transform:none;opacity:1}}
@@ -620,35 +620,8 @@ kbd{display:inline-block;min-width:22px;text-align:center;font:500 11.5px/1 var(
 .dp-seg.shake{animation:dpshake 380ms var(--ease)}
 @keyframes dpshake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
 
-/* password field: eye toggle and a four-step strength bar */
-.pwf-box{position:relative}
-.pwf-box input{padding-right:54px}
-.pwf-eye{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;padding:0;border:0;border-radius:var(--r-sm);display:grid;place-items:center;background:transparent;color:var(--p-muted);transition:color 160ms var(--ease),background 160ms var(--ease)}
-@media (hover:hover) and (pointer:fine){.pwf-eye:hover{color:var(--p-ink);background:var(--fill)}}
-.pwf-eye:active{transform:translateY(-50%) scale(.92)}
-.pwf-eye svg{width:21px;height:21px;overflow:visible}
-.pwf-eye .lid-up{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 340ms var(--ease)}
-.pwf-eye .pupil{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center;transform:scale(0);transition:transform 360ms cubic-bezier(.34,1.56,.64,1)}
-.pwf-eye .lash{transition:opacity 180ms var(--ease)}
-.pwf-eye .lid-lo{transition:transform 340ms var(--ease);transform-origin:12px 12px}
-.pwf-eye[aria-pressed=true] .lid-up{stroke-dashoffset:0}
-.pwf-eye[aria-pressed=true] .pupil{transform:scale(1)}
-.pwf-eye[aria-pressed=true] .lash{opacity:0}
-.pwf-meter{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 320ms var(--ease),opacity 240ms var(--ease)}
-.pwf-meter>div{overflow:hidden;display:flex;align-items:center;gap:12px;min-height:0}
-.pwf.has-val .pwf-meter{grid-template-rows:1fr;opacity:1}
-.pwf-bars{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
-.pwf-bars i{height:4px;border-radius:99px;background:var(--fill-2);position:relative;overflow:hidden}
-.pwf-bars i::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--lvl-c);transform:scaleX(0);transform-origin:left;transition:transform 300ms var(--ease),background 300ms var(--ease)}
-.pwf-bars i:nth-child(2)::after{transition-delay:50ms}.pwf-bars i:nth-child(3)::after{transition-delay:100ms}.pwf-bars i:nth-child(4)::after{transition-delay:150ms}
-.pwf-bars i.on::after{transform:scaleX(1)}
-.pwf-lbl{min-width:54px;text-align:right;font-size:13px;font-weight:600;color:var(--lvl-t);margin-top:8px}
-.pwf[data-lvl="1"]{--lvl-c:var(--bad-fill);--lvl-t:var(--bad)}
-.pwf[data-lvl="2"]{--lvl-c:var(--mark-fill);--lvl-t:var(--mark)}
-.pwf[data-lvl="3"]{--lvl-c:color-mix(in srgb,var(--ok-fill) 55%,var(--mark-fill));--lvl-t:var(--ok)}
-.pwf[data-lvl="4"]{--lvl-c:var(--ok-fill);--lvl-t:var(--ok)}
-@media (prefers-reduced-motion:reduce){.dp,.dp *,.pwf *{transition-duration:1ms!important;animation:none!important}}
-[data-motion=off] .dp,[data-motion=off] .dp *,[data-motion=off] .pwf *{transition-duration:1ms!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.dp,.dp *{transition-duration:1ms!important;animation:none!important}}
+[data-motion=off] .dp,[data-motion=off] .dp *{transition-duration:1ms!important;animation:none!important}
 /* ================= review tab ================= */
 .s-P{--sc:var(--p-action)}.s-C{--sc:var(--mark-fill)}.s-B{--sc:var(--ok-fill)}
 .sdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc);flex:none}
@@ -1101,8 +1074,12 @@ body[data-mode=gate] #main{max-width:520px}
 .fz-dates li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .fz-dates b{font-weight:600}
 .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0}.fold>summary::after{content:'';width:9px;height:9px;border-right:2px solid var(--p-muted);border-bottom:2px solid var(--p-muted);transform:rotate(45deg);transition:transform .25s}.fold[open]>summary::after{transform:rotate(-135deg)}.fold[open]>summary{margin-bottom:14px}
+/* Rivalry fills the page */
+#main:has(>#rv){animation:none!important;transform:none!important;padding:0;max-width:none;width:100%;margin:0}#rv{display:block;width:100%;height:100vh;height:100dvh;border:0;background:var(--p-bg)}
+@media(min-width:901px){html[data-navc] #main:has(>#rv){padding-left:60px}}
+@media(max-width:900px){#rv{position:fixed;left:0;top:var(--topbar);height:calc(100dvh - var(--topbar) - var(--tabbar))}.mtop .lvl-chip{padding:0 2px}}
 </style>
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css"><link rel="stylesheet" href="login.css">
 </head>
 <body data-mode="app">
 <div id="app"><nav id="nav" aria-label="Main"></nav><main id="main" tabindex="-1"></main></div>
@@ -1134,9 +1111,6 @@ function dnum(s){const[y,m,d]=s.split('-').map(Number);return Math.round(Date.UT
 function ddiff(a,b){return dnum(b)-dnum(a)}
 function addDays(s,n){const[y,m,d]=s.split('-').map(Number);return dstr(new Date(y,m-1,d+n))}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
-const pwHash=(pw,salt)=>cyrb53(salt+'|'+pw+'|ascension',7)+cyrb53(pw+salt,13);
-
 /* ===================== state ===================== */
 const KEY='ascension.v1';
 let S;
@@ -1543,6 +1517,7 @@ function go(v,a){view=v;arg=a;booted=true;render();window.scrollTo(0,0);
   const m=$('#main');if(m&&!calm()){m.classList.remove('pg-in');void m.offsetWidth;m.classList.add('pg-in')}}
 function render(){
   clearInterval(timerH);timerH=null;
+  if(view==='rivalry'&&$('#rv')){$('#nav').innerHTML=navHTML();return}   // the page inside goes on as it is
   document.body.dataset.mode=view==='exam'?'exam':(view==='setup'||view==='lock')?'gate':'app';
   $('#nav').innerHTML=navHTML();
   $('#main').innerHTML=VIEWS[view](arg)||'';
@@ -1571,6 +1546,7 @@ const IC={
   star:'<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/>',
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  rivalry:'<circle cx="8" cy="8" r="3.2"/><path d="M2.5 19c.3-3.4 2.4-5.4 5.5-5.4s5.2 2 5.5 5.4"/><path d="M15 5.1a3.2 3.2 0 0 1 0 5.8M17 13.9c2.6.5 4.2 2.3 4.5 5.1"/>',
   sidebar:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 function navHTML(){
@@ -1581,8 +1557,8 @@ function navHTML(){
   const ib=(v,l)=>`<button class="iconbtn" data-act="go" data-v="${v}" aria-label="${l}" title="${l}" ${view===v?'aria-current="page"':''}>${svg(v)}</button>`;
   return`<div class="brand"><span class="mark" data-mark="stack"></span><b>Ascension</b><button class="iconbtn nav-hide" data-act="navtoggle" aria-label="Hide sidebar" title="Hide sidebar">${svg('sidebar')}</button></div>
    <button class="cmdk" data-act="cmdk" aria-label="Search and jump (${MOD} K)">${svg('search')}<span>Jump to…</span></button>
-   <div class="mtop"><div class="brand-sm"><span class="mark" data-mark="stack"></span><b>Ascension</b></div><span class="lvl-chip">Level ${lv}</span>${themeBtn()}${ib('achievements','Achievements')}${ib('settings','Settings')}</div>
-   <div class="navlist">${it('today','Today','Today')}${it('study','Study','Study')}${it('real','Real test','Test')}${it('practice','Practice','Practice')}${it('review','Review','Review',rc||'')}<span class="nav-gap" aria-hidden="true"></span>${it('dashboard','Dashboard','Stats')}${it('achievements','Achievements','Awards','',1)}${it('settings','Settings','Settings','',1)}</div>
+   <div class="mtop"><div class="brand-sm"><span class="mark" data-mark="stack"></span><b>Ascension</b></div><span class="lvl-chip">Level ${lv}</span>${themeBtn()}${ib('rivalry','Rivalry')}${ib('achievements','Achievements')}${ib('settings','Settings')}</div>
+   <div class="navlist">${it('today','Today','Today')}${it('study','Study','Study')}${it('real','Real test','Test')}${it('practice','Practice','Practice')}${it('review','Review','Review',rc||'')}<span class="nav-gap" aria-hidden="true"></span>${it('dashboard','Dashboard','Stats')}${it('rivalry','Rivalry','Rivalry','',1)}${it('achievements','Achievements','Awards','',1)}${it('settings','Settings','Settings','',1)}</div>
    <div class="nav-foot">
     <div class="today-mini" title="Today’s sheet: the study target, then questions and Review"><span class="bub ${StudyCore.bubble1(S,today())?'filled':''}"></span><span class="bub ${t1Of(today())&&t2Of(today())?'filled':''}"></span><b>Today</b><span class="muted"><span data-study-min>${mins}</span> min</span></div>
     <div class="lvl"><b>Level ${lv}</b><span class="muted">${fmt(S.xp-lo)} / ${fmt(hi-lo)} XP</span></div><div class="xpbar"><i style="width:${(S.xp-lo)/(hi-lo)*100}%"></i></div>
@@ -1620,32 +1596,8 @@ function reviewOpts(q,chosen){
    return`<div class="opt ${right?'is-right':mine?'is-wrong':''}"><span class="bub ${right?'okfill':mine?'badfill':''}">${i+1}</span><span>${optText(q,i)}</span>${right?'<span class="tag">Correct answer</span>':mine?'<span class="tag">Your answer</span>':''}</div>`}).join('')}</div>`;
 }
 
-/* ===================== password field (style after Rare UI's Password Input) ===================== */
-const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="lid-lo" d="M2.5 12c2.6 3.6 5.8 5.4 9.5 5.4s6.9-1.8 9.5-5.4"/><path class="lid-up" pathLength="1" d="M2.5 12c2.6-3.6 5.8-5.4 9.5-5.4s6.9 1.8 9.5 5.4"/><circle class="pupil" cx="12" cy="12" r="2.7"/><path class="lash" d="M6.2 15.8 4.9 17.8M12 17.6v2.4M17.8 15.8l1.3 2"/></svg>';
-function pwField(id,o={}){
-  return`<div class="pwf"${o.strength?' data-strength':''}${o.style?` style="${o.style}"`:''}><div class="pwf-box"><input type="password" id="${id}" autocomplete="${o.ac||'current-password'}"${o.ph?` placeholder="${o.ph}"`:''}${o.req?' required':''}><button type="button" class="pwf-eye" data-act="pweye" aria-label="Show password" title="Show password" aria-pressed="false">${EYE}</button></div>${o.strength?'<div class="pwf-meter"><div><span class="pwf-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><small class="pwf-lbl" aria-live="polite"></small></div></div>':''}</div>`}
-function pwScore(v){if(!v)return 0;let s=0;if(v.length>=8)s++;if(v.length>=12)s++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))s++;if(/\d/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
-  if(v.length<6)s=Math.min(s,1);if(v.length<12)s=Math.min(s,3);return Math.max(1,Math.min(4,s))}
-function pwSync(w){const i=w.querySelector('input'),v=i.value;w.classList.toggle('has-val',!!v);if(!w.hasAttribute('data-strength'))return;
-  const l=pwScore(v);w.dataset.lvl=l;w.querySelectorAll('.pwf-bars i').forEach((b,k)=>b.classList.toggle('on',k<l));
-  if(v)w.querySelector('.pwf-lbl').textContent=['','Weak','Fair','Good','Strong'][l]}
-function pwShow(btn,on){const i=btn.parentNode.querySelector('input');i.type=on?'text':'password';btn.setAttribute('aria-pressed',on);const l=on?'Hide password':'Show password';btn.setAttribute('aria-label',l);btn.title=l}
-ACT.pweye=el=>{const i=el.parentNode.querySelector('input'),on=i.type==='password';pwShow(el,on);i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(e){}};
-document.addEventListener('input',e=>{const w=e.target.closest&&e.target.closest('.pwf');if(w)pwSync(w)});
-document.addEventListener('reset',e=>setTimeout(()=>e.target.querySelectorAll('.pwf').forEach(w=>{pwShow(w.querySelector('.pwf-eye'),false);pwSync(w)})));
-
-/* ===================== setup & lock ===================== */
-VIEWS.setup=()=>`<div class="gate-logo"><span class="mark" data-mark="stack" role="img" aria-label="Ascension"></span></div><header class="page-head"><h1>Set up Ascension</h1></header>
- <form class="sheet" id="setupForm">
-  <div class="field"><label for="su-name">Who is practising?</label><input type="text" id="su-name" autocomplete="off" required></div>
-  <div class="field"><label for="su-pw">Choose a password</label>${pwField('su-pw',{ac:'new-password',req:1,strength:1})}</div>
-  <div class="error" id="su-err"></div>
-  <button class="btn" type="submit">Start practising</button></form>`;
-// The password opens the app on this browser and unlocks a freeze; only its salted hash is kept. It can be changed in Settings.
-HOOKS.setup=()=>{$('#setupForm').onsubmit=e=>{e.preventDefault();const n=$('#su-name').value.trim(),a=$('#su-pw').value;
-  if(!n)return $('#su-err').textContent='Enter a name.';if(a.length<6)return $('#su-err').textContent='Use at least 6 characters.';
-  const salt=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
-  S.setup={name:n,salt,hash:pwHash(a,salt),created:today()};S.lastActive=today();saveNow();boot()}};
+/* ===================== before joining: login.js covers the page ===================== */
+VIEWS.setup=()=>'';
 VIEWS.lock=()=>'';
 
 /* ===================== daily target, hearts and freeze =====================
@@ -1707,17 +1659,18 @@ function mergeDisc(a,b){if(!a)return b;if(!b)return a;
   m.freezes=[...fz.values()].sort((x,y)=>x.at-y.at);
   const lg=new Map();[...(b.log||[]),...(a.log||[])].forEach(e=>lg.set(e.ev+e.id+e.at,e));m.log=[...lg.values()].sort((x,y)=>x.at-y.at);
   return m}
-const FREEZE_TXT={incomplete:'Your system has been frozen because you accumulated five incomplete days (blank or half days) this month. Your monthly allowance has been exhausted.',
-  blank:'Your system has been frozen because you accumulated three completely blank days this month. Your daily academic commitment was not maintained.'};
+const FREEZE_TXT={incomplete:'You ran out of hearts: five days this month were half done or blank.',
+  blank:'Three days this month were left blank.'};
+const FREEZE_DAYS=3;
+// the first freeze opens by itself after three days; a later one stays closed
+const freezeEnds=f=>S.disc.freezes.some(x=>x.unlockedAt)?null:f.at+FREEZE_DAYS*864e5;
+function thaw(){const f=activeFreeze(),at=f&&freezeEnds(f);if(!at||Date.now()<at)return false;discUnlock();return true}
 function showFreeze(){const f=activeFreeze();if(!f)return;document.body.classList.add('locked');
-  const kind=ds=>(S.disc.days[ds]||{}).cls==='half'?'Half day':'Blank day';
-  modal(`<h2>Ascension is frozen</h2>${S.disc.freezes.filter(x=>!x.unlockedAt).map(x=>x.reasons.map(rs=>`<p>${FREEZE_TXT[rs.type]}</p>
+  const kind=ds=>(S.disc.days[ds]||{}).cls==='half'?'Half day':'Blank day',at=freezeEnds(f);
+  modal(`<h2>Ascension is locked</h2>${S.disc.freezes.filter(x=>!x.unlockedAt).map(x=>x.reasons.map(rs=>`<p>${FREEZE_TXT[rs.type]}</p>
     <ul class="fz-dates">${rs.dates.map(ds=>`<li><span>${nice(ds)}</span><b>${kind(ds)}</b></li>`).join('')}</ul>`).join('')).join('')}
-   <p class="muted" style="font-size:13px">Frozen on ${nice(dstr(new Date(f.at)))}. Every test, score and Review question is kept. Real tests and practice open again with your password.</p>
-   <form id="fzForm"><div class="field"><label for="fzpw">Your password</label>${pwField('fzpw',{req:1,ac:'current-password'})}</div><div class="error" id="fzerr"></div><button class="btn" type="submit">Unlock</button></form>`);
-  $('#fzForm').onsubmit=e=>{e.preventDefault();
-    if(pwHash($('#fzpw').value,S.setup.salt)===S.setup.hash){discUnlock();document.body.classList.remove('locked');closeModal();start();checkAch();plainToast('Unlocked. Five hearts for the rest of the month.')}
-    else{$('#fzerr').textContent='That is not your password.';$('#fzpw').select()}}}
+   <p>${at?`Nothing has been deleted. It opens again by itself on ${new Date(at).toLocaleString('en-IN',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}.`:'To unlock it, contact the person who invited you.'}</p>`)}
+setInterval(()=>{if(document.body.classList.contains('locked')&&S&&S.disc&&thaw()){document.body.classList.remove('locked');closeModal();start();checkAch();plainToast('Welcome back. You have five hearts again.')}},30000);
 // a day can end while the app is open
 setInterval(()=>{if(!S||!S.setup||!S.disc||activeFreeze())return;if(discRun()){if(view!=='exam')render();showFreeze()}},30000);
 // the five hearts, with the same flowing purple as the logo
@@ -2215,20 +2168,21 @@ VIEWS.achievements=()=>{
   ${cats.map(c=>`<section class="adv-cat"><h2>${c}</h2><div class="adv-grid">${ACH.filter(a=>a.cat===c).map(a=>advHTML(a,!!S.ach[a.id])).join('')}</div></section>`).join('')}`;
 };
 
+/* ===================== rivalry: the scoreboard for two, a page of its own in rivalry/ ===================== */
+VIEWS.rivalry=()=>'<iframe id="rv" title="Rivalry" src="rivalry/index.html"></iframe>';
+
 /* ===================== settings ===================== */
 VIEWS.settings=()=>`<header class="page-head"><h1>Settings</h1><p>Comfort for long sessions, your backup, and your learner details.</p></header>${appearanceHTML()}
  <section class="sheet"><h2>Backup</h2>  <div class="row" style="margin-top:14px"><button class="btn" data-act="export">Save progress backup</button><label class="btn quiet" for="imp">Restore from a backup file</label><input type="file" id="imp" accept=".json,application/json" hidden></div>
   <p class="muted" style="margin-top:10px;font-size:13px">${S.lastBackup?'Last backup '+nice(S.lastBackup)+'.':'No backup saved yet.'}</p><div class="error" id="imperr"></div></section>
  <section class="sheet"><h2>Learner</h2><form id="nameForm" class="row"><input type="text" id="nm" value="${esc(S.setup.name)}" style="max-width:280px"><button class="btn quiet" type="submit">Save name</button></form></section>
- <section class="sheet"><h2>Unlock password</h2><form id="pwForm"><div class="field"><label for="pw0">Current password</label>${pwField('pw0')}</div><div class="field"><label for="pw1">New password</label>${pwField('pw1',{strength:1,ac:'new-password'})}</div><button class="btn quiet" type="submit">Change password</button><div class="error" id="pwerr"></div></form></section>
  <details class="sheet fold"><summary><h2>Papers</h2></summary><table><tr><th>Paper</th><th>Code</th><th class="num">Questions</th><th class="num">Answer Writing</th></tr>${DATA.papers.map(p=>`<tr><td>${esc(p.label)}</td><td>${esc(p.code)}</td><td class="num">${p.questions.length}</td><td class="num">${p.questions.filter(q=>q.t).length}</td></tr>`).join('')}</table>
   ${MOCKP.length?`<h3 class="grp-h" style="margin-top:22px">Mock Tests</h3><table><tr><th>Set</th><th class="num">Questions</th><th class="num">Answer Writing</th></tr>${MOCKP.map(p=>`<tr><td>${esc(p.label)}</td><td class="num">${p.questions.length}</td><td class="num">${p.questions.filter(q=>q.t).length}</td></tr>`).join('')}</table>`:''}</details>
- <section class="sheet"><h2>Start over</h2><p>Deletes every test, streak and achievement. Requires your password.</p><form id="rsForm" class="row" style="margin-top:12px">${pwField('rspw',{ph:'Your password',style:'max-width:260px;flex:1'})}<button class="btn danger" type="submit">Delete all progress</button></form><div class="error" id="rserr"></div></section>
+ <section class="sheet"><h2>Start over</h2><p>Deletes every test, streak and achievement. Type DELETE to confirm.</p><form id="rsForm" class="row" style="margin-top:12px"><input type="text" id="rsok" placeholder="DELETE" aria-label="Type DELETE to confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" style="max-width:220px"><button class="btn danger" type="submit">Delete all progress</button></form><div class="error" id="rserr"></div></section>
  `;
 HOOKS.settings=()=>{
   $('#nameForm').onsubmit=e=>{e.preventDefault();const v=$('#nm').value.trim();if(v){S.setup.name=v;save();plainToast('Name saved.')}};
-  $('#pwForm').onsubmit=e=>{e.preventDefault();if(pwHash($('#pw0').value,S.setup.salt)!==S.setup.hash)return $('#pwerr').textContent='The current password doesn’t match.';if($('#pw1').value.length<6)return $('#pwerr').textContent='Use at least 6 characters.';S.setup.hash=pwHash($('#pw1').value,S.setup.salt);save();$('#pwerr').textContent='';plainToast('Password changed.');$('#pwForm').reset()};
-  $('#rsForm').onsubmit=e=>{e.preventDefault();if(pwHash($('#rspw').value,S.setup.salt)!==S.setup.hash)return $('#rserr').textContent='That is not your password.';const keep=S.setup,kd=S.disc,kt=S.days[today()];S=blank();S.setup=keep;S.disc=kd;if(kt)S.days[today()]=kt;S.lastActive=today();save();go('today');plainToast('All progress deleted.')};
+  $('#rsForm').onsubmit=e=>{e.preventDefault();if($('#rsok').value.trim().toUpperCase()!=='DELETE')return $('#rserr').textContent='Type DELETE in the box first.';const keep=S.setup,kd=S.disc,kt=S.days[today()];S=blank();S.setup=keep;S.disc=kd;if(kt)S.days[today()]=kt;S.lastActive=today();save();go('today');plainToast('All progress deleted.')};
   $('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||o.v!==1||!o.setup)throw 0;
     modal(`<h2>Restore this backup?</h2><p>It replaces everything in this browser with the backup from ${esc(nice(o.lastActive)||'an earlier day')}: ${plural((o.tests||[]).length,'test')}.</p><div class="row"><button class="btn" id="doimp">Restore</button><button class="btn quiet" data-act="close">Cancel</button></div>`);
     $('#doimp').onclick=()=>{const kd=S.disc,kt=S.days[today()];S=Object.assign(blank(),o);S.stats=Object.assign(blank().stats,o.stats||{});S.disc=mergeDisc(kd,o.disc);if(kt)S.days[today()]=kt;S.lastActive=today();S.locked=false;discInit();save();closeModal();if(discRun()||activeFreeze()){render();return showFreeze()}go('today');plainToast('Backup restored.')}}catch(err){$('#imperr').textContent='That file isn’t an Ascension backup.'}};r.readAsText(f)};
@@ -2262,7 +2216,7 @@ function boot(){
   migrateAch();migrateXP();migrateXP4();
   // the visit-based pause is retired; an old pause still on record is lifted, as it no longer means anything
   discInit();if(S.locked){S.locked=false;delete S.lockGap}
-  discRun();if(activeFreeze()){view='today';render();return showFreeze()}
+  discRun();thaw();if(activeFreeze()){view='today';render();return showFreeze()}
   start();soonAch();
 }
 /* ===================== comfort & premium layer ===================== */
@@ -2365,7 +2319,7 @@ ACT.keys=showKeys;
 /* command palette */
 let ckItems=[],ckSel=0,ckPrev=null;
 function ckCommands(){
-  const nav=[['today','Today'],['study','Study'],['real','Real test'],['practice','Practice'],['review','Review'],['dashboard','Dashboard'],['achievements','Achievements'],['settings','Settings']].map(([v,l])=>({ic:v,l,g:'Go to',run:()=>go(v)}));
+  const nav=[['today','Today'],['study','Study'],['real','Real test'],['practice','Practice'],['review','Review'],['dashboard','Dashboard'],['rivalry','Rivalry'],['achievements','Achievements'],['settings','Settings']].map(([v,l])=>({ic:v,l,g:'Go to',run:()=>go(v)}));
   const study=[{ic:'bolt',l:'Start 10 quick questions',g:'Study',run:()=>ACT.quick()},{ic:'review',l:'Review every mistake',g:'Study',run:()=>reviewCount()?ACT.rvstart():go('review')},{ic:'real',l:'Set up a real test',g:'Study',run:()=>go('real')}];
   const look=[...THEMES.map(t=>({ic:TIC[t],l:'Theme: '+TNAME[t],g:'Comfort',run:()=>setPref('theme',t)})),...[['s','Small'],['m','Default'],['l','Large']].map(([v,l])=>({ic:'paper',l:'Text size: '+l,g:'Comfort',run:()=>setPref('size',v)}))];
   const focus={ic:'focus',l:PREF.focus?'Leave focus mode':'Focus mode for practice',g:'Comfort',run:ACT.focus};
@@ -2446,7 +2400,7 @@ boot();
 </script>
 <script src="prime.js"></script><script src="merge.js"></script>
 <script src="timing.js"></script><script src="star.js"></script><script src="study.js"></script>
-<script src="lock.js"></script><script src="cloud.js"></script>
-<script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script src="host.js"></script><script src="login.js"></script><script src="lock.js"></script><script src="cloud.js"></script>
+<script>if(window.SAMPLE){const s=document.createElement('script');s.src='sample.js';document.body.appendChild(s)}else if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
