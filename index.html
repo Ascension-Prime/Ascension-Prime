@@ -18,7 +18,7 @@
 if(/[?&]sample\b/.test(location.search)&&parent!==window){window.SAMPLE=1;(function(){var m={},look='ascension.prefs';try{var v=localStorage.getItem(look);if(v)m[look]=v}catch(e){}
 Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in m?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]}}})})()}</script>
 <script>(function(){var d=document.documentElement;d.classList.add('m-enter');setTimeout(function(){d.classList.remove('m-enter')},1400);try{var p=JSON.parse(localStorage.getItem('ascension.prefs')||'{}');d.dataset.theme=p.theme&&p.theme!=='auto'?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');d.dataset.size=p.size||'m';if(p.motion==='off')d.dataset.motion='off'}catch(e){d.dataset.theme='light'}})()</script>
-<title>Ascension: NEET past-paper practice</title>
+<meta name="robots" content="noindex"><title>Ascension: NEET past-paper practice</title>
 <style>
 /* Ascension design language: Apple Human Interface clarity (grouped grounds, soft depth, capsule controls, materials)
    with Antigravity's type (Google Sans Flex, light display weights, tight tracking) and a near-monochrome palette
