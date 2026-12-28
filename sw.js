@@ -2,7 +2,7 @@
    - The app itself (page, scripts, data, icons) is stored on install; a new version replaces it (bump VERSION).
    - Question pictures, solution pictures are stored the first time each is opened.
    - Requests to other sites (sign-in, online progress) are never touched. */
-const VERSION = 'ascension-prime-2';
+const VERSION = 'ascension-prime-3';
 const SHELL = ['./', 'index.html', 'prime.js', 'host.js', 'login.js', 'login.css', 'demo.js', 'sample.js', 'merge.js', 'timing.js', 'lock.js', 'cloud.js', 'study-core.js', 'neet-syllabus.js', 'options.js', 'mastery.js', 'star.js', 'study.js', 'study.css', 'sky/sky.html', 'manifest.webmanifest', 'papers/mock.js', 'papers/figures.js',
   'rivalry/index.html', 'rivalry/app.css', 'rivalry/inside.css', 'rivalry/theme.js', 'rivalry/art.js', 'rivalry/stage.js', 'rivalry/live.js', 'rivalry/sample.js', 'rivalry/api.js', 'rivalry/app.js', 'rivalry/logo.svg',
   'icons/logo.svg', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

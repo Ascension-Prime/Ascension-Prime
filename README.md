@@ -22,4 +22,6 @@ tests/                  node --test tests/
 
 New papers: give every question `ch` (a chapter title from `neet-syllabus.js`) and `cls` (11 or 12), then run the tests. To have git run them on every commit: `git config core.hooksPath .githooks`.
 
+Published by Cloudflare Pages on every push to `main`; `_headers` holds the page rules.
+
 Without an address in `prime.js` the login button opens the app only on this computer (localhost), and Rivalry shows a made-up pair. Once there is an address, both use it. The backend answers `rv_load_progress` with `not registered` for an address that is not on the list and `not a member` for one that has not joined yet.
