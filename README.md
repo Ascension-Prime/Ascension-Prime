@@ -14,7 +14,7 @@ lock.js                 the closed page after a fall in Rivalry
 study-core.js           Study rules: sessions, targets, productivity, weekly awards
 study.js, study.css     the Study page and the session log
 ui.js, ui.css           the look of Today, the menu, messages, Ctrl K and solution rows; no rules in it
-scenes.js               the seven drawn backgrounds with their light, sound and full screen, and Settings → Background; off until one is picked
+scenes.js               the seven drawn backgrounds with their light and sound, and Settings → Background; off until one is picked
 mastery.js, star.js     Mastered rules and star
 options.js, timing.js   option order, question timers
 neet-syllabus.js        NEET (UG) 2026 chapters

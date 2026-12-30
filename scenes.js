@@ -662,33 +662,33 @@
   const still = () => calm(), root = document.documentElement, body = document.body;
   const box = document.createElement('div'); box.id = 'scene'; box.hidden = true; box.setAttribute('aria-hidden', 'true'); box.innerHTML = '<canvas></canvas><canvas></canvas><i></i><b></b>'; body.prepend(box);
   const [cv, veil, grain, wash] = box.children, g = cv.getContext('2d');
-  let live = null, id = '', W = 0, H = 0, res = 1, clock = 0, last = 0, raf = 0, pace = 1 / 60, slow = 0, turn = 0, playing = 0, tone = '', due = 0, ahead = 0;
+  let live = null, id = '', W = 0, H = 0, res = 1, clock = 0, last = 0, raf = 0, pace = 1 / 60, slow = 0, tone = '', due = 0, ahead = 0;
   // the pointer is followed at a distance: `look` leans the view, `hand` is where it is felt in the scene
   const look = { x: 0, y: 0 }, hand = { x: -999, y: -999, on: 0 }, seen = { x: -999, y: -999, t: -1e9 };
   const has = () => !!SCENES[PREF.scene];
   // questions, real tests, the lock and the sign-in always sit on the plain page
-  const open = () => has() && body.dataset.mode === 'app' && !/^(run|fxrun|rivalry|exam)$/.test(view) && !body.classList.contains('locked');
+  const open = () => has() && body.dataset.mode === 'app' && !/^(run|fxrun|exam)$/.test(view) && !body.classList.contains('locked');
 
-  /* the light: your theme, or the time of day. By the clock the app itself turns light and dark with the picture; "Watch a day" runs once round it in a minute */
-  const byDay = () => has() && (PREF.scLight === 'day' || playing > 0);
-  const hourNow = () => { const d = new Date(); let h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; if (playing) { const p = Math.min(1, (performance.now() - playing) / 60000); h += 24 * (p - Math.sin(TAU * p) / TAU * .7); } return h % 24; };
+  /* the light: your theme, or the time of day. By the clock the app itself turns light and dark with the picture */
+  const byDay = () => has() && PREF.scLight === 'day';
+  const hourNow = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
   let night = -1, dark = (h => h < 6 || h >= 19)(hourNow());
   const _themeNow = themeNow; themeNow = () => byDay() ? dark ? 'dark' : PREF.theme === 'paper' ? 'paper' : 'light' : _themeNow();
   const tell = () => { const s = byDay() ? live.hour(hourNow()) : themeNow() === 'dark' ? 1 : 0; if (Math.abs(s - night) > .02) { night = s; if (heard) heard.tone(s); }
-    // a thin wash of the page colour keeps the words readable; it is strongest at dusk and dawn, when the sky is neither light nor dark, and gone in full screen
-    const a = only ? 0 : ((s > .5 ? .22 : .1) + .5 * Math.min(1, 1.6 * (1 - Math.abs(2 * s - 1)))).toFixed(2); if (wash.style.opacity !== String(a)) wash.style.opacity = a;
+    // a thin wash of the page colour keeps the words readable; it is strongest at dusk and dawn, when the sky is neither light nor dark
+    const a = ((s > .5 ? .22 : .1) + .5 * Math.min(1, 1.6 * (1 - Math.abs(2 * s - 1)))).toFixed(2); if (wash.style.opacity !== String(a)) wash.style.opacity = a;
     if (byDay()) { dark = dark ? s > .46 : s > .54; const as = themeNow(); if (root.dataset.theme !== as) { root.dataset.theme = as; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(body).backgroundColor; } } };
   const paint = () => { tell(); const k = cv.width / W; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); live.draw(g, clock, look); };
   const size = () => { cv.width = Math.round(W * res); cv.height = Math.round(H * res); };
   function frame(now) {
     raf = requestAnimationFrame(frame); const gap = now - last; if (gap < 9) return; last = now;
-    if (playing && now - playing >= 60000) return watch(false);
+    if (view === 'rivalry' && document.querySelector('#rv.full')) return;   // Rivalry's first page covers the picture
     pace += (Math.min(.05, gap / 1000) - pace) * .15; clock += pace;
     // a slow device gets a slightly softer picture instead of a jerky one
     slow = gap > 26 && gap < 200 ? slow + 1 : Math.max(0, slow - .5); if (slow > 70 && res > .8) { res *= .8; slow = 0; size(); }
     const lean = 1 - Math.exp(-pace * 1.4), here = now - seen.t < 2500; look.x += ((here ? seen.x / W * 2 - 1 : 0) - look.x) * lean; look.y += ((here ? seen.y / H * 2 - 1 : 0) - look.y) * lean;
     if (hand.on < .02) { hand.x = seen.x; hand.y = seen.y; } const near = 1 - Math.exp(-pace * 5); hand.x += (seen.x - hand.x) * near; hand.y += (seen.y - hand.y) * near; hand.on += ((here ? 1 : 0) - hand.on) * (1 - Math.exp(-pace * 2));
-    live.step(pace, clock, hand); paint(); if (playing && ++turn % 3 === 0) live.warm();
+    live.step(pace, clock, hand); paint();
   }
   const run = () => { if (!raf && !still()) { last = performance.now(); raf = requestAnimationFrame(frame); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
   // whatever is on screen melts into what comes next
@@ -705,8 +705,8 @@
   }
   const toneNow = () => byDay() ? 'auto' : themeNow();
   function sync() {
-    const on = open(); root.classList.toggle('has-scene', on); box.hidden = !on; body.classList.toggle('scene-only', only && on); clearTimeout(due); controls(); hear();
-    if (!on) { halt(); if (only) leave(); return; }
+    const on = open(); root.classList.toggle('has-scene', on); box.hidden = !on; clearTimeout(due); controls(); hear();
+    if (!on) return halt();
     if (!grain.style.background) grain.style.background = `url(${sheet(160, 160, 1, g => { const im = g.createImageData(160, 160), R = seeded(9173); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = R() < .5 ? 0 : 255; im.data[i + 3] = R() * 5.5; } g.putImageData(im, 0, 0); }).toDataURL()}) 0 0/${160 / Math.min(2, devicePixelRatio || 1)}px`;
     // the page is shown first, the picture right after it
     if (id !== PREF.scene || box.clientWidth !== W || Math.abs(box.clientHeight - H) > 120) due = setTimeout(() => { if (!open()) return; tone = toneNow(); build(); run(); }, 30);
@@ -717,8 +717,7 @@
   setInterval(() => { if (!raf && live && open() && byDay()) paint(); }, 60000);   // with Motion off the picture stands still, but still follows the hour
   const felt = e => { seen.x = e.clientX - box.offsetLeft; seen.y = e.clientY; seen.t = performance.now(); }; addEventListener('pointermove', felt, { passive: true }); addEventListener('pointerdown', felt, { passive: true });
   // only a tap on the bare page reaches the scene
-  document.addEventListener('click', e => { if (raf && live && live.tap && performance.now() - woke > 350 && (only ? !bar.contains(e.target) : e.target.matches('html,body,#app,#main,.st-page,.page-head'))) live.tap(e.clientX - box.offsetLeft, e.clientY); });
-  const watch = on => { if (!has() || still()) on = false; const was = !!playing; playing = on ? performance.now() : 0; if (on === was) return controls(); if (on) return sync(); if (PREF.scLight === 'day' && live && open()) melt(paint); applyPrefs(); };
+  document.addEventListener('click', e => { if (raf && live && live.tap && e.target.matches('html,body,#app,#main,.st-page,.page-head')) live.tap(e.clientX - box.offsetLeft, e.clientY); });
 
   /* ================= sound: off until asked for, faded in and out, a little softer at night, silent on questions and tests ================= */
   const canHear = !!(window.AudioContext || window.webkitAudioContext); let heard = null, touched = false;
@@ -740,40 +739,18 @@
   }
   ['pointerup', 'keydown'].forEach(n => addEventListener(n, () => { if (touched) { if (heard && heard.on && heard.ac.state !== 'running') heard.ac.resume(); return; } touched = true; setTimeout(hear, 0); }, true));
 
-  /* ================= full screen: only the picture. Its buttons go away when nothing moves and come back at the first touch, move or key ================= */
-  let only = false, rest = 0, woke = 0, from = null;
-  const bar = document.createElement('div'); bar.id = 'scene-bar'; bar.hidden = true; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Background'); body.append(bar);
-  const big = () => document.fullscreenElement || document.webkitFullscreenElement;
-  const wake = e => { if (!only || e && e.type === 'pointermove' && !e.movementX && !e.movementY) return; if (root.hasAttribute('data-idle')) { root.removeAttribute('data-idle'); woke = performance.now(); } clearTimeout(rest); rest = setTimeout(function hide() { if (!only) return; if (bar.querySelector(':focus-visible')) rest = setTimeout(hide, 4000); else root.setAttribute('data-idle', ''); }, 4000); };
-  ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach(n => addEventListener(n, wake, { passive: true }));
-  function enter() { if (only || !open()) return; only = true; from = document.activeElement; bar.hidden = false; sync(); wake(); bar.querySelector('[data-act=sceneLeave]').focus({ preventScroll: true });
-    const f = root.requestFullscreen || root.webkitRequestFullscreen; if (f) { const p = f.call(root); if (p) p.catch(() => {}); } }
-  function leave() { if (!only) return; only = false; clearTimeout(rest); root.removeAttribute('data-idle'); bar.hidden = true; if (big()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); sync(); const b = from && from.isConnected ? from : document.querySelector('[data-act=sceneFull]'); if (b && b.focus) b.focus({ preventScroll: true }); }
-  ['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, () => { if (!big()) leave(); }));
-  // the app's own shortcuts wait while only the picture shows
-  addEventListener('keydown', e => { if (!only) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); leave(); } else if (!/^(Tab|Enter| |F11)$/.test(e.key)) e.stopImmediatePropagation(); }, true);
-
   /* ================= Settings → Background, and Ctrl K ================= */
   const NAMES = [['none', 'Plain'], ...Object.entries(SCENES).map(([k, s]) => [k, s.name])], cur = () => has() ? PREF.scene : 'none';
-  const dayLabel = () => playing ? 'Back to now' : 'Watch a day';
   function controls() {
     document.querySelectorAll('.sc-tile').forEach(b => b.setAttribute('aria-checked', b.dataset.v === cur()));
     const set = document.getElementById('sc-set'); if (set) { const opened = set.hidden && has(); set.hidden = !has(); if (opened) set.querySelectorAll('.seg').forEach(s => { s.classList.remove('ready'); placeSeg(s); });
-      document.getElementById('sc-day').hidden = still(); document.getElementById('sc-vol').hidden = PREF.scSound !== 'on'; }
-    document.querySelectorAll('[data-act=sceneDay]').forEach(b => { b.textContent = b.closest('#scene-bar') ? dayLabel() : playing ? 'Back to now' : 'Play'; b.hidden = still(); });
-    document.querySelectorAll('#scene-bar [data-act=sceneSound]').forEach(b => { const on = PREF.scSound === 'on'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Sound on' : 'Sound off'; });
+      document.getElementById('sc-vol').hidden = PREF.scSound !== 'on'; }
   }
-  bar.innerHTML = `<button type="button" data-act="sceneDay"></button>${canHear ? '<button type="button" data-act="sceneSound"></button>' : ''}<button type="button" data-act="sceneLeave">Back to the app</button>`;
-  const quiet = f => (...a) => { if (only && performance.now() - woke < 350) return; f(...a); };   // a touch that only woke the buttons presses nothing
-  const pick = v => { PREF.scene = v; savePrefs(); if (playing) playing = 0; applyPrefs(); };
+  const pick = v => { PREF.scene = v; savePrefs(); applyPrefs(); };
   ACT.scene = el => pick(el.dataset.v);
-  ACT.sceneDay = quiet(() => watch(!playing));
-  ACT.sceneSound = quiet(() => setPref('scSound', PREF.scSound === 'on' ? 'off' : 'on'));
-  ACT.sceneFull = () => enter();
-  ACT.sceneLeave = quiet(() => leave());
   document.addEventListener('input', e => { if (e.target.id !== 'sc-range') return; PREF.scVol = +e.target.value; e.target.style.setProperty('--v', e.target.value + '%'); savePrefs(); if (heard && heard.on) heard.volume(); });
   // choosing a theme by hand puts the picture back on that theme
-  const _setPref = setPref; setPref = function (k, v) { if (k === 'theme' && byDay()) { playing = 0; PREF.scLight = 'theme'; document.querySelectorAll('.seg[data-pref="scLight"]').forEach(s => { s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'theme')); placeSeg(s); }); } return _setPref.call(this, k, v); };
+  const _setPref = setPref; setPref = function (k, v) { if (k === 'theme' && byDay()) { PREF.scLight = 'theme'; document.querySelectorAll('.seg[data-pref="scLight"]').forEach(s => { s.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'theme')); placeSeg(s); }); } return _setPref.call(this, k, v); };
   const _settings = VIEWS.settings;
   VIEWS.settings = function () {
     const html = _settings.apply(this, arguments), i = html.indexOf('</section>'), vol = Math.round(loud() * 100);   // right after Comfort
@@ -783,13 +760,11 @@
       <div class="setrow"><div><b>Light</b><span>Your theme, or the time of day: dawn, daylight, sunset and stars. The app turns light and dark with it.</span></div>${seg('scLight', [['theme', 'My theme'], ['day', 'Time of day']], PREF.scLight === 'day' ? 'day' : 'theme', 'Light')}</div>
       ${canHear ? `<div class="setrow"><div><b>Sound</b><span>Wind, water, birds or a fire, made for each picture. Silent on questions and real tests.</span></div>${seg('scSound', [['off', 'Off'], ['on', 'On']], PREF.scSound === 'on' ? 'on' : 'off', 'Sound')}</div>
       <div class="setrow" id="sc-vol"${PREF.scSound === 'on' ? '' : ' hidden'}><label for="sc-range"><b>Volume</b></label><input type="range" id="sc-range" min="5" max="100" step="5" value="${vol}" style="--v:${vol}%"></div>` : '<div id="sc-vol" hidden></div>'}
-      <div class="setrow" id="sc-day"${still() ? ' hidden' : ''}><div><b>Watch a day</b><span>Twenty-four hours pass in one minute.</span></div><button type="button" class="btn quiet" data-act="sceneDay">${playing ? 'Back to now' : 'Play'}</button></div>
-      <div class="setrow"><div><b>Full screen</b><span>Only the picture, for a break. Esc brings you back.</span></div><button type="button" class="btn quiet" data-act="sceneFull">Open</button></div>
       </div></section>`;
     return i < 0 ? html + part : html.slice(0, i + 10) + part + html.slice(i + 10);
   };
   const _ck = ckCommands; ckCommands = function () { const l = _ck.apply(this, arguments); if (view === 'exam') return l; const add = (n, run) => l.push({ ic: 'paper', l: n, g: 'Comfort', run }); NAMES.forEach(([v, n]) => add('Background: ' + n, () => pick(v)));
-    if (open()) { if (canHear) add('Background sound: ' + (PREF.scSound === 'on' ? 'off' : 'on'), () => setPref('scSound', PREF.scSound === 'on' ? 'off' : 'on')); if (!still()) add('Background: ' + dayLabel().toLowerCase(), () => watch(!playing)); add('Background: full screen', enter); } return l; };
+    if (open()) { if (canHear) add('Background sound: ' + (PREF.scSound === 'on' ? 'off' : 'on'), () => setPref('scSound', PREF.scSound === 'on' ? 'off' : 'on')); } return l; };
 
   const _render = render; render = function () { const r = _render.apply(this, arguments); sync(); return r; };
   const _prefs = applyPrefs; applyPrefs = function () { const r = _prefs.apply(this, arguments); sync(); return r; };

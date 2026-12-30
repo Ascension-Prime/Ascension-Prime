@@ -94,12 +94,10 @@
 
 /* ================= the scene behind the page (scenes.js) ================= */
 #scene{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden}
-#scene[hidden],#scene-bar[hidden],#sc-set[hidden],#sc-set [hidden]{display:none}
+#scene[hidden],#sc-set[hidden],#sc-set [hidden]{display:none}
 #scene>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #scene>canvas+canvas{opacity:0}
 #scene>b{background:var(--p-bg);transition:opacity .6s ease,background-color .6s ease}
-/* beside the sidebar, not under it */
-@media (min-width:901px){html:not([data-navc]) body:not(.scene-only) #scene{left:var(--side);width:calc(100vw - var(--side))}}
 /* Study paints its own page colour, and quiet text needs a little more ink over a picture */
 .has-scene #main{background:none!important;--p-muted:#3f4149;--muted:var(--p-muted)}
 [data-theme=paper].has-scene #main{--p-muted:#4a3c2b}
@@ -130,19 +128,64 @@
 #sc-range:focus-visible{outline:2px solid var(--p-action);outline-offset:2px;border-radius:8px}
 /* the five seasons are wider than a phone: they take two lines, so the page is not wider than the screen */
 @media (max-width:760px){.st-skyset .seg{flex-wrap:wrap}.st-skyset .seg button{flex:1 1 auto}.st-skyset .seg-ind{display:none}.st-skyset .seg button[aria-pressed=true]{background:var(--seg-ind);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}}
-@media (max-width:700px){#sc-range{width:100%}#sc-set .setrow>.btn{justify-self:start}}
-/* full screen: only the picture and three quiet buttons, which fade away at rest */
-body.scene-only{overflow:hidden}
-body.scene-only>*:not(#scene):not(#scene-bar){visibility:hidden!important}
-#scene-bar{position:fixed;right:16px;top:16px;z-index:200;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.4);color:#2f3542;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);transition:opacity .5s ease,background-color 1.4s ease}
-[data-theme=dark] #scene-bar{background:rgba(20,24,40,.42);color:#e3e6f0}
-#scene-bar button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:500}
-#scene-bar button[hidden]{display:none}
-#scene-bar button:hover{background:rgba(255,255,255,.3)}[data-theme=dark] #scene-bar button:hover{background:rgba(255,255,255,.12)}
-#scene-bar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;box-shadow:none}
-html[data-idle]{cursor:none}
-html[data-idle] #scene-bar{opacity:0;pointer-events:none;transition-duration:1.6s}
-@media (pointer:coarse){#scene-bar button{min-height:44px}}
-
+@media (max-width:700px){#sc-range{width:100%}}
 /* the four small buttons under the level */
 @media (min-width:901px){.ui .foot-row{justify-content:space-between;margin:12px -8px 0}.ui .foot-row .iconbtn[aria-current=page]{background:var(--sheet);color:var(--p-action);box-shadow:var(--sh-1),0 0 0 1px var(--card-line)}}
+
+/* ================= glass =================
+   The menu, the cards and everything that floats are panes of glass in the theme's own colour. One set of numbers per theme:
+   side the menu, card a pane with the picture blurred behind it, row the many small ones (more colour, no blur, so long lists stay quick),
+   edge the light on the rim. Without a picture only the menu and what floats are glass. */
+.ui{--g-side:rgba(255,255,255,.4);--g-card:rgba(255,255,255,.58);--g-row:rgba(255,255,255,.82);--g-float:rgba(255,255,255,.74);--g-dark:rgba(29,29,31,.74);--g-pill:rgba(255,255,255,.72);
+  --g-edge:rgba(255,255,255,.62);--g-blur:blur(26px) saturate(170%);--g-sh:0 1px 2px rgba(16,18,27,.04),0 14px 34px -18px rgba(16,18,27,.28)}
+.ui[data-theme=paper]{--g-side:rgba(252,245,231,.42);--g-card:rgba(252,246,235,.6);--g-row:rgba(252,246,235,.83);--g-float:rgba(251,245,234,.8);--g-dark:rgba(43,34,25,.76);--g-pill:rgba(255,251,243,.72);
+  --g-edge:rgba(255,250,238,.6);--g-blur:blur(26px) saturate(140%);--g-sh:0 1px 2px rgba(70,50,20,.05),0 14px 34px -18px rgba(70,50,20,.32)}
+.ui[data-theme=dark]{--g-side:rgba(18,19,26,.42);--g-card:rgba(20,21,28,.54);--g-row:rgba(20,21,28,.76);--g-float:rgba(30,31,38,.76);--g-dark:rgba(255,255,255,.13);--g-pill:rgba(255,255,255,.13);
+  --g-edge:rgba(255,255,255,.1);--g-blur:blur(28px) saturate(150%);--g-sh:0 18px 40px -20px rgba(0,0,0,.6)}
+
+/* the menu floats beside the page instead of standing as a wall */
+@media (min-width:901px){
+  .ui #nav{top:12px;width:calc(var(--side) - 12px);height:calc(100vh - 24px);margin:12px 0 12px 12px;padding:20px 12px 16px;border:0;border-radius:24px;background:var(--g-side);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),var(--g-sh)}
+  html.ui[data-navc] #nav{transform:translateX(calc(-100% - 28px))}
+  .ui .nav-pill{background:var(--g-pill);box-shadow:var(--sh-1),inset 0 0 0 1px var(--g-edge)}
+  .ui .foot-row .iconbtn[aria-current=page]{background:var(--g-pill)}
+  .ui.has-scene #nav{--p-muted:#3f4149;--fill:rgba(60,64,80,.09);--fill-2:rgba(60,64,80,.16);view-transition-name:none}
+  .ui.has-scene[data-theme=paper] #nav{--p-muted:#4a3c2b;--fill:rgba(90,65,30,.1);--fill-2:rgba(90,65,30,.17)}
+  .ui.has-scene[data-theme=dark] #nav{--p-muted:#cdced8;--fill:rgba(255,255,255,.09);--fill-2:rgba(255,255,255,.15)}
+  .ui #navopen{background:var(--g-float);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+}
+@media (max-width:900px){.ui .navlist,.ui .mtop{background:var(--g-card);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}.ui .navlist{border:0;box-shadow:inset 0 0 0 1px var(--g-edge),var(--sh-3)}.ui.has-scene :is(.navlist,.mtop){--p-tertiary:#4b4d56;--p-muted:#3f4149}.ui.has-scene[data-theme=paper] :is(.navlist,.mtop){--p-tertiary:#5a4a37;--p-muted:#4a3c2b}.ui.has-scene[data-theme=dark] :is(.navlist,.mtop){--p-tertiary:#c0c1cb;--p-muted:#cdced8}}
+
+/* cards over a picture */
+.ui.has-scene #main{--link:#004a99;--ok:#17682b;--bad:#b30012;--mark:#992700;--p-tertiary:#565862;--tertiary:var(--p-tertiary)}
+.ui.has-scene[data-theme=paper] #main{--link:#6f370b;--ok:#235f27;--bad:#98190f;--mark:#7d4000;--p-tertiary:#5f4e39}
+.ui.has-scene[data-theme=dark] #main{--link:#8cc4ff;--ok:#4ee077;--bad:#ff928c;--mark:#ffc367;--p-tertiary:#babbc6}
+.ui.has-scene #main :is(.sheet,.stat,.qcard,.figs,.rv-hero,.rv-empty,.fx-continue,.fx-list,.st-card:not(.st-timer),.card,.st-quote,.st-class){background:var(--g-card);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge);box-shadow:var(--g-sh)}
+.ui.has-scene #main .qcard.primary{background:var(--g-dark);border-color:rgba(255,255,255,.14)}
+.ui.has-scene #main :is(.rvc,.adv:not(.tier-legendary),.fx-card,.fx-hit,.wk-card:not(.span)){background:var(--g-row);border-color:var(--g-edge)}
+.ui.has-scene #main .adv.locked:not(.tier-legendary){background:color-mix(in srgb,var(--g-row) 72%,transparent);border-color:var(--line-2)}
+/* a pane inside a pane is only a tint */
+.ui.has-scene #main :is(.sheet,.st-card,.card) :is(.sheet,.st-card,.card,.stat){background:var(--fill);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.ui.has-scene #main .ss :is(th,tfoot td){background:var(--fill);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+/* pages come in by moving, not by fading: a fading pane loses its blur until it has arrived */
+.ui.has-scene #main.pg-in{animation:none}
+html.ui.has-scene:not([data-motion=off]) :is(#main.pg-in,.m-enter #main)>.st-page>*{animation-name:g-rise}
+@keyframes g-rise{from{transform:translateY(10px)}}
+
+/* what floats above the page */
+.ui .ck-box,.ui .note-n,.ui .fx-menu.st-scope,.ui .dpk.st-scope{background:var(--g-float);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-edge)}
+.ui.has-scene #modal{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.ui.has-scene #modal .box{background:var(--g-float);box-shadow:var(--sh-3),inset 0 0 0 1px var(--g-edge)}
+
+/* asked for in the system's own settings: solid again */
+@media (prefers-reduced-transparency:reduce){.ui{--g-side:var(--sheet);--g-card:var(--sheet);--g-row:var(--sheet);--g-float:var(--sheet);--g-dark:var(--feature-bg);--g-pill:var(--fill);--g-blur:none}}
+.ui .hero :is(h1,p){text-shadow:none}
+.ui.has-scene #main .qcard.primary>span:not([class]){color:#d9dae2;opacity:1}
+.ui.has-scene #main .adv:not(.tier-legendary) .adv-xp{color:var(--link)}
+
+/* Rivalry is a page in a frame: the picture shows through it, and it runs on under the bars and, on its first page, under the menu.
+   Its scroll-padding tells it how much of it lies there (rivalry/theme.js) */
+.ui.has-scene #rv{background:none}
+@media (min-width:901px){.ui #rv.full{position:fixed;inset:0;width:100vw;scroll-padding-left:var(--side)}html.ui[data-navc] #rv.full{scroll-padding-left:36px}
+  .ui:has(#rv.full) #nav{z-index:2}.ui:has(#rv.full):not([data-theme=dark]) #nav{--g-side:rgba(255,255,255,.7)}.ui[data-theme=paper]:has(#rv.full) #nav{--g-side:rgba(252,245,231,.74)}.ui[data-theme=dark]:has(#rv.full) #nav{--p-muted:#cdced8}}
+@media (max-width:900px){.ui #rv{top:0;height:100vh;height:100dvh;scroll-padding:var(--topbar) 0 var(--tabbar)}.ui:has(#rv) :is(.navlist,.mtop){background:var(--g-float)}}
