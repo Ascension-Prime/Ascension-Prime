@@ -91,3 +91,58 @@
 .ui #ck-list li>*{position:relative}
 .ui #ck-list li{transition:color 120ms var(--ease)}
 .ui #ck-list li svg{transition:color 120ms var(--ease)}
+
+/* ================= the scene behind the page (scenes.js) ================= */
+#scene{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:-1;pointer-events:none;overflow:hidden}
+#scene[hidden],#scene-bar[hidden],#sc-set[hidden],#sc-set [hidden]{display:none}
+#scene>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scene>canvas+canvas{opacity:0}
+#scene>b{background:var(--p-bg);transition:opacity .6s ease,background-color .6s ease}
+/* beside the sidebar, not under it */
+@media (min-width:901px){html:not([data-navc]) body:not(.scene-only) #scene{left:var(--side);width:calc(100vw - var(--side))}}
+/* Study paints its own page colour, and quiet text needs a little more ink over a picture */
+.has-scene #main{background:none!important;--p-muted:#3f4149;--muted:var(--p-muted)}
+[data-theme=paper].has-scene #main{--p-muted:#4a3c2b}
+[data-theme=dark].has-scene #main{--p-muted:#cdced8}
+.has-scene .page-head :is(h1,p){text-shadow:0 0 12px var(--p-bg),0 0 28px var(--p-bg)}
+.has-scene .adv.locked{background:color-mix(in srgb,var(--sheet) 72%,transparent)}
+.sc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 14px;margin-bottom:20px}
+@media (max-width:700px){.sc-tiles{grid-template-columns:1fr 1fr}}
+.sc-tile{display:block;padding:0;border:0;background:none;color:var(--p-muted);text-align:left}
+/* one strip per theme holds the seven small pictures */
+.sc-pic{display:block;aspect-ratio:8/5;border-radius:14px;background:var(--p-bg) url(icons/scenes-light.webp) 0 calc(var(--n)*100%/6)/100% 700%;box-shadow:0 0 0 1px var(--line);transition:box-shadow 180ms var(--ease)}
+[data-theme=paper] .sc-pic{background-image:url(icons/scenes-paper.webp)}
+[data-theme=dark] .sc-pic{background-image:url(icons/scenes-dark.webp)}
+.sc-pic[data-plain]{background:var(--p-bg)!important}
+.sc-name{display:block;margin-top:8px;font-size:13.5px;font-weight:500;line-height:1.3}
+.sc-tile:hover .sc-pic{box-shadow:0 0 0 1px var(--line-2),var(--u-lift)}
+.sc-tile[aria-checked=true]{color:var(--p-ink)}
+.sc-tile[aria-checked=true] .sc-pic,.sc-tile[aria-checked=true]:hover .sc-pic{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--p-action)}
+.sc-tile:focus-visible{outline:none;box-shadow:none}.sc-tile:focus-visible .sc-pic{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--p-action),0 0 0 8px var(--focus-ring)}
+#sc-set .setrow:first-of-type{border-top:1px solid var(--line);padding-top:18px}
+#sc-set .setrow:last-child{padding-bottom:0}
+#sc-vol{border-top:0;padding-top:0}
+#sc-range{-webkit-appearance:none;appearance:none;width:240px;height:32px;margin:0;background:none;cursor:pointer}
+#sc-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--p-action),var(--p-action)) 0/var(--v) 100% no-repeat var(--fill-2)}
+#sc-range::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(var(--p-action),var(--p-action)) 0/var(--v) 100% no-repeat var(--fill-2)}
+#sc-range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.24)}
+#sc-range::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.24)}
+#sc-range:focus-visible{outline:2px solid var(--p-action);outline-offset:2px;border-radius:8px}
+/* the five seasons are wider than a phone: they take two lines, so the page is not wider than the screen */
+@media (max-width:760px){.st-skyset .seg{flex-wrap:wrap}.st-skyset .seg button{flex:1 1 auto}.st-skyset .seg-ind{display:none}.st-skyset .seg button[aria-pressed=true]{background:var(--seg-ind);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}}
+@media (max-width:700px){#sc-range{width:100%}#sc-set .setrow>.btn{justify-self:start}}
+/* full screen: only the picture and three quiet buttons, which fade away at rest */
+body.scene-only{overflow:hidden}
+body.scene-only>*:not(#scene):not(#scene-bar){visibility:hidden!important}
+#scene-bar{position:fixed;right:16px;top:16px;z-index:200;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.4);color:#2f3542;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);transition:opacity .5s ease,background-color 1.4s ease}
+[data-theme=dark] #scene-bar{background:rgba(20,24,40,.42);color:#e3e6f0}
+#scene-bar button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:inherit;font-size:14px;font-weight:500}
+#scene-bar button[hidden]{display:none}
+#scene-bar button:hover{background:rgba(255,255,255,.3)}[data-theme=dark] #scene-bar button:hover{background:rgba(255,255,255,.12)}
+#scene-bar button:focus-visible{outline:2px solid currentColor;outline-offset:-2px;box-shadow:none}
+html[data-idle]{cursor:none}
+html[data-idle] #scene-bar{opacity:0;pointer-events:none;transition-duration:1.6s}
+@media (pointer:coarse){#scene-bar button{min-height:44px}}
+
+/* the four small buttons under the level */
+@media (min-width:901px){.ui .foot-row{justify-content:space-between;margin:12px -8px 0}.ui .foot-row .iconbtn[aria-current=page]{background:var(--sheet);color:var(--p-action);box-shadow:var(--sh-1),0 0 0 1px var(--card-line)}}

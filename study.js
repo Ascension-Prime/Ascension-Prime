@@ -23,7 +23,7 @@
   const tm = ms => new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const pct = x => Math.round(x * 100) + '%';
   const hoursLabel = mins => (mins / 60) % 1 ? `${(mins / 60).toFixed(1)} h` : `${mins / 60} h`;
-  const ICP = { check: 'm5 12.5 4.5 4.5L19 7.5', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', chev: 'm6 9 6 6 6-6', close: 'M6 6l12 12M18 6 6 18',
+  const ICP = { cal: 'M6 5h12a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 6 5ZM3.5 10h17M8 3v4M16 3v4', check: 'm5 12.5 4.5 4.5L19 7.5', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', chev: 'm6 9 6 6 6-6', close: 'M6 6l12 12M18 6 6 18',
     marker: 'M14.5 4.5l5 5L11 18H6v-5l8.5-8.5ZM4 21h16', play: 'M8 5v14l11-7L8 5Z', stop: 'M7 7h10v10H7z',
     clock: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z', star: 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z',
     study: 'M12 6.5C10 5 7.2 4.5 3.5 5v13c3.7-.5 6.5 0 8.5 1.5 2-1.5 4.8-2 8.5-1.5V5c-3.7-.5-6.5 0-8.5 1.5Zm0 0v13', practice: 'M4.5 19.5h3.8L19 8.8a2.7 2.7 0 0 0-3.8-3.8L4.5 15.7v3.8Z', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4' };
@@ -348,15 +348,36 @@
     if (isDone(id)) return ['done', 'Completed'];
     return ds < today() ? ['miss', 'Not studied'] : ['plan', 'Planned'];
   }
-  function entriesOn(ds) {
+  const spans = () => SC.spans(plan(), doneDays()).filter(s => R.chapter(s.id));
+  function entriesOn(ds, sp) {
     const out = new Map();
     plan().filter(p => p.day === ds).forEach(p => out.set(p.chapterId, p.id));
     R.sessionsOn(ds).forEach(x => { if (x.chapterId && !out.has(x.chapterId)) out.set(x.chapterId, null); });
     Object.keys(doneDays()).forEach(id => { if (doneAt(id) === ds && !out.has(id)) out.set(id, null); });
+    (sp || []).forEach(s => { if (s.from <= ds && ds <= s.to) out.delete(s.id); });   // drawn as one long card
     return [...out].filter(([id]) => R.chapter(id));
   }
-  function cardsOn(ds) {
-    return entriesOn(ds).map(([id, pid]) => {
+  const spanDays = s => { const n = []; for (let d = s.from; d <= s.to; d = D(d, 1)) n.push(d); return n; };
+  const minsOf = (id, ds) => R.sessionsOn(ds).filter(x => x.chapterId === id).reduce((a, x) => a + sessMins(x), 0);
+  const dayMon = ds => fmtD(ds, { day: 'numeric', month: 'short' });
+  const rangeLab = (a, b) => a === b ? dayMon(a) : `${a.slice(0, 7) === b.slice(0, 7) ? +a.slice(8) : dayMon(a)} – ${dayMon(b)}`;
+  const spanAttrs = p => `class="${p.cls} span ${p.cutL ? 'cut-l' : ''} ${p.cutR ? 'cut-r' : ''}" style="--hue:${hue(R.chapter(p.span.id).course.id)};--n:${p.b - p.a + 1}" data-act="st-card" data-ch="${p.span.id}" data-d="${p.span.to}" data-from="${p.span.from}" data-pid="${p.span.pid}"`;
+  // the long cards of one day in the week: the card itself on its first day, room kept for it on the others
+  function spanSlots(i, ds, lanes) {
+    const here = lanes.filter(l => l.a <= i && i <= l.b), top = Math.max(-1, ...here.map(l => l.line));
+    return [...Array(top + 1)].map((_, k) => {
+      const l = here.find(x => x.line === k); if (!l) return '<span class="wk-slot"></span>';
+      const s = l.span, m = R.chapter(s.id), days = spanDays(s), name = `${m.ch.n ? `Chapter ${m.ch.n} - ` : ''}${esc(m.ch.title)}`;
+      if (l.a !== i) return `<button class="wk-slot on" style="--hue:${hue(m.course.id)}" data-act="st-card" data-ch="${s.id}" data-d="${s.to}" data-from="${s.from}" data-pid="${s.pid}" tabindex="-1"><span>${name}</span><small>${ds === s.to ? 'Completed' : `Day ${days.indexOf(ds) + 1} of ${days.length}`}</small></button>`;
+      const seen = days.slice(days.indexOf(ds), days.indexOf(ds) + l.b - l.a + 1);
+      return `<button ${spanAttrs(Object.assign({ cls: 'wk-card' }, l))} title="${esc(short(m.course) + ' · ' + chName(m.ch))}, ${rangeLab(s.from, s.to)}">
+        <b>${icon('check')}<span>${name}</span></b><span class="wk-sub"><i></i>${esc(m.course.name)}</span>
+        <span class="wk-line"><span class="wk-chip done"><i></i>Completed</span><span class="wk-meta">${rangeLab(s.from, s.to)} · ${days.length} days</span></span>
+        <span class="wk-days" aria-hidden="true">${seen.map(d => { const mm = minsOf(s.id, d); return `<i class="${mm || d === s.to ? 'on' : ''}" title="${dayMon(d)}${mm ? ' · ' + hm(mm) : ''}"></i>`; }).join('')}</span></button>`;
+    }).join('');
+  }
+  function cardsOn(ds, sp) {
+    return entriesOn(ds, sp).map(([id, pid]) => {
       const m = R.chapter(id), [k, lab] = statusOn(id, ds), n = daysStudied(id), mins = R.sessionsOn(ds).filter(x => x.chapterId === id).reduce((a, x) => a + sessMins(x), 0);
       return `<button class="wk-card" style="--hue:${hue(m.course.id)}" data-act="st-card" data-ch="${id}" data-d="${ds}" data-pid="${pid || ''}" title="${esc(short(m.course) + ' · ' + chName(m.ch))}">
         <b>${icon(isDone(id) ? 'check' : 'study')}<span>${m.ch.n ? `Chapter ${m.ch.n} - ` : ''}${esc(m.ch.title)}</span></b>
@@ -365,37 +386,44 @@
         <span class="wk-meta">${mins ? hm(mins) + ' · ' : ''}${n} ${n === 1 ? 'day' : 'days'}</span></button>`;
     }).join('');
   }
-  function chipsOn(ds) {
-    const es = entriesOn(ds), shown = es.slice(0, 3);
-    return shown.map(([id, pid]) => { const m = R.chapter(id), [k] = statusOn(id, ds);
+  function chipsOn(ds, i, lanes, sp) {
+    const here = lanes.filter(l => l.a <= i && i <= l.b), top = Math.min(3, Math.max(-1, ...here.map(l => l.line)) + 1), over = here.filter(l => l.line > 2).length;
+    const slots = [...Array(top)].map((_, k) => {
+      const l = here.find(x => x.line === k); if (!l || l.a !== i) return '<span class="mo-slot"></span>';
+      const m = R.chapter(l.span.id);
+      return `<button ${spanAttrs(Object.assign({ cls: 'mo-chip done' }, l))} title="${esc(short(m.course) + ' · ' + chName(m.ch))}, ${rangeLab(l.span.from, l.span.to)}"><i></i><span>${esc(short(m.course))} · ${m.ch.n ? `Ch ${m.ch.n}` : esc(m.ch.title)}</span>${l.b > l.a ? `<small>${spanDays(l.span).length} days</small>` : ''}</button>`; }).join('');
+    const es = entriesOn(ds, sp), shown = es.slice(0, 3 - top), more = es.length - shown.length + over;
+    return slots + shown.map(([id, pid]) => { const m = R.chapter(id), [k] = statusOn(id, ds);
       return `<button class="mo-chip ${k}" style="--hue:${hue(m.course.id)}" data-act="st-card" data-ch="${id}" data-d="${ds}" data-pid="${pid || ''}" title="${esc(short(m.course) + ' · ' + chName(m.ch))}"><i></i><span>${esc(short(m.course))} · ${m.ch.n ? `Ch ${m.ch.n}` : esc(m.ch.title)}</span></button>`; }).join('')
-      + (es.length > 3 ? `<button class="mo-more" data-act="st-mo-week" data-d="${ds}">+ ${es.length - 3} more</button>` : '');
+      + (more ? `<button class="mo-more" data-act="st-mo-week" data-d="${ds}">+ ${more} more</button>` : '');
   }
   const schedMode = () => conf.sched === 'month' ? 'month' : 'week';
   // a lowered day carries a small pill with its target, in place of the Performance Day pill
   const lowMark = ds => SC.lowered(S, ds) ? `<i class="wk-perf wk-low" title="Lowered to ${hoursLabel(R.target(ds))}"><b>${hoursLabel(R.target(ds)).replace(' ', '')}</b></i>` : '';
   function week() {
-    const t = today(), a = cal.anchor, mode = schedMode();
+    const t = today(), a = cal.anchor, mode = schedMode(), sp = spans();
     let title, body;
     if (mode === 'month') {
       const first = a.slice(0, 8) + '01', [yr, mo] = a.split('-').map(Number), dim = new Date(yr, mo, 0).getDate();
       const start = D(first, -weekday(first)), n = Math.ceil((weekday(first) + dim) / 7) * 7;
       title = fmtD(first, { month: 'long', year: 'numeric' });
+      const rows = [...Array(n / 7)].map((_, r) => SC.lanes(sp, SC.weekDays(D(start, r * 7))));
       body = `<div class="wk-grid mo-grid"><div class="wk-dow">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span>${d}</span>`).join('')}</div><div class="mo-cells">${[...Array(n)].map((_, i) => {
         const ds = D(start, i), mins = R.minutesOn(ds), out = ds.slice(0, 7) !== a.slice(0, 7);
         return `<div class="mo-cell ${out ? 'out' : ''} ${i % 7 === 0 || i % 7 === 6 ? 'wkend' : ''} ${ds === t ? 'is-today' : ''} ${ds < t ? 'past' : ''}">
           <div class="wk-top">${lowMark(ds)}${mins ? `<small>${hm(mins)}</small>` : ''}<span class="wk-dn">${+ds.slice(8)}</span></div>
-          <div class="mo-list">${chipsOn(ds)}</div>
+          <div class="mo-list">${chipsOn(ds, i % 7, rows[Math.floor(i / 7)], sp)}</div>
           <button class="mo-add" data-act="st-plan" data-d="${ds}" aria-label="Plan a chapter for ${fmtD(ds, { weekday: 'long', day: 'numeric', month: 'long' })}">+</button></div>`;
       }).join('')}</div></div>`;
     } else {
       const sun = D(a, -weekday(a)), sat = D(sun, 6);
       title = sun.slice(0, 7) === sat.slice(0, 7) ? fmtD(sun, { month: 'long', year: 'numeric' }) : `${fmtD(sun, { month: 'short' })} – ${fmtD(sat, { month: 'short', year: 'numeric' })}`;
+      const lanes = SC.lanes(sp, SC.weekDays(sun));
       const cols = [...Array(7)].map((_, i) => {
         const ds = D(sun, i), mins = R.minutesOn(ds);
         return `<div class="wk-col ${i === 0 || i === 6 ? 'wkend' : ''} ${ds === t ? 'is-today' : ''} ${ds < t ? 'past' : ''}">
           <div class="wk-top" data-dow="${fmtD(ds, { weekday: 'long' })}">${lowMark(ds)}${mins ? `<small>${hm(mins)}</small>` : ''}<span class="wk-dn">${+ds.slice(8)}</span></div>
-          <div class="wk-list">${cardsOn(ds)}</div>
+          <div class="wk-list">${spanSlots(i, ds, lanes)}${cardsOn(ds, sp)}</div>
           <button class="wk-add" data-act="st-plan" data-d="${ds}" aria-label="Plan a chapter for ${fmtD(ds, { weekday: 'long', day: 'numeric', month: 'long' })}">+ Plan</button></div>`;
       }).join('');
       body = `<div class="wk-grid"><div class="wk-dow">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<span>${d}</span>`).join('')}</div><div class="wk-cols">${cols}</div></div>`;
@@ -416,11 +444,23 @@
       <ul class="pk-list" id="pk-list" role="listbox" aria-label="Chapter">${pkList('')}</ul>
       <div class="m-actions"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" id="pk-add" data-act="st-plan-add" data-d="${ds}" ${pk.ch ? '' : 'disabled'}>Add to schedule</button></div></div>`);
     $('#modalbox').classList.add('pk-m');
-    requestAnimationFrame(() => { const on = document.querySelector('.pk-row.on'); if (on) on.scrollIntoView({ block: 'center' }); });
+    requestAnimationFrame(() => { const l = document.getElementById('pk-list'), on = l && l.querySelector('.pk-row.on'); if (on) l.scrollTo({ top: on.parentNode.offsetTop - (l.clientHeight - on.offsetHeight) / 2, behavior: 'instant' }); pkGlide(); });
   }
+  /* one pill behind the subjects and one behind the chapters: it glides to the chosen one, like the menu's */
+  function glideTo(box, el, jump) {
+    if (!box) return; let g = box.querySelector(':scope > .pk-glide');
+    if (!g) { g = document.createElement(box.tagName === 'UL' ? 'li' : 'i'); g.className = 'pk-glide'; g.setAttribute('aria-hidden', 'true'); g.setAttribute('role', 'presentation'); box.prepend(g); jump = true; }
+    if (!el) { g.style.opacity = 0; return; }
+    const at = box.tagName === 'UL' ? el.parentNode : el;
+    if (jump) g.style.transition = 'none';
+    Object.assign(g.style, { opacity: 1, width: at.offsetWidth + 'px', height: at.offsetHeight + 'px', transform: `translate(${at.offsetLeft}px,${at.offsetTop}px)` });
+    if (jump) { void g.offsetWidth; g.style.transition = ''; }
+  }
+  const pkGlide = jump => { glideTo(document.querySelector('.pk-subj'), document.querySelector('.pk-s.on')); glideTo(document.getElementById('pk-list'), document.querySelector('.pk-row.on'), jump); };
+  addEventListener('resize', () => pkGlide(true));
   const pkSubjects = () => COURSES.map(c => {
     const done = c.chapters.filter(ch => isDone(ch.id)).length;
-    return `<button class="pk-s ${c.id === pk.course ? 'on' : ''}" role="tab" aria-selected="${c.id === pk.course}" style="--hue:${hue(c.id)}" data-act="pk-s" data-id="${c.id}" title="${esc(c.name)}"><b>${esc(short(c))}</b><small>${done}/${countable(c)}</small></button>`;
+    return `<button class="pk-s ${c.id === pk.course ? 'on' : ''}" role="tab" aria-selected="${c.id === pk.course}" style="--hue:${hue(c.id)}" data-act="pk-s" data-id="${c.id}" title="${esc(c.name)}"><b><i></i>${esc(short(c))}</b><small>${done}/${countable(c)}</small></button>`;
   }).join('');
   function pkList(q) {
     const c = COURSES.find(x => x.id === pk.course), next = R.upNext(), ql = q.trim().toLowerCase();
@@ -437,7 +477,7 @@
     const l = document.getElementById('pk-list'); if (!l) return;
     l.innerHTML = pkList(e.target.value);
     if (!l.querySelector('.pk-row.on')) { const f = l.querySelector('.pk-row'); pk.ch = f ? f.dataset.id : null; if (f) { f.classList.add('on'); f.setAttribute('aria-selected', true); } }
-    document.getElementById('pk-add').disabled = !pk.ch;
+    document.getElementById('pk-add').disabled = !pk.ch; pkGlide(true);
   });
   document.addEventListener('keydown', e => {
     if (e.target.id !== 'pk-q' || e.key !== 'Enter') return;
@@ -445,9 +485,9 @@
   });
   function cardModal(a) {
     const id = a.dataset.ch, ds = a.dataset.d, pid = a.dataset.pid, m = R.chapter(id), [, lab] = statusOn(id, ds), t = today();
-    const ss = R.sessionsOn(ds).filter(x => x.chapterId === id), dsn = daysStudied(id);
+    const from = a.dataset.from, ss = (from ? spanDays({ from, to: ds }) : [ds]).flatMap(d => R.sessionsOn(d)).filter(x => x.chapterId === id), dsn = daysStudied(id);
     smodal(`<span class="st-eyebrow">${esc(m.course.name)}</span><h2>${chLab(m)}</h2>
-      <p class="muted">${fmtD(ds, { weekday: 'long', day: 'numeric', month: 'long' })} · ${lab}${ss.length ? ` · ${hm(ss.reduce((s, x) => s + sessMins(x), 0))} in ${ss.length} ${ss.length === 1 ? 'session' : 'sessions'}` : ''} · studied on ${dsn} ${dsn === 1 ? 'day' : 'days'}</p>
+      <p class="muted">${from ? `Planned ${fmtD(from, { day: 'numeric', month: 'long' })}, completed ${fmtD(ds, { day: 'numeric', month: 'long' })} · ${spanDays({ from, to: ds }).length} days` : `${fmtD(ds, { weekday: 'long', day: 'numeric', month: 'long' })} · ${lab}`}${ss.length ? ` · ${hm(ss.reduce((s, x) => s + sessMins(x), 0))} in ${ss.length} ${ss.length === 1 ? 'session' : 'sessions'}` : ''}${dsn ? ` · studied on ${dsn} ${dsn === 1 ? 'day' : 'days'}` : ''}</p>
       <div class="m-actions">${pid ? `<button class="btn ghost" data-act="st-plan-rm" data-pid="${pid}">Remove from schedule</button>` : ''}
         <button class="btn ghost" data-act="st-open" data-arg="${m.course.id}">Open subject</button>
         ${ds === t && !run() ? `<button class="btn" data-act="st-startch" data-ch="${id}">${icon('play')}Start session</button>` : `<button class="btn" data-act="close">Close</button>`}</div>`);
@@ -494,7 +534,8 @@
   const inKind = x => sessKind() === 'practice' ? !!x.auto : !x.auto;
   function sessions() {
     const t = today(), all = ui.sess === 'all', r = run(), sk = sessKind();
-    const list = (all ? S.study.sessions.slice() : R.sessionsOn(t)).filter(inKind).sort((x, y) => all ? y.start - x.start : x.start - y.start);
+    const inRange = ds => !ui.from || (ui.from <= ds && ds <= ui.to), rng = all && ui.from ? rangeLab(ui.from, ui.to) : '';
+    const list = (all ? S.study.sessions.filter(x => inRange(x.day)) : R.sessionsOn(t)).filter(inKind).sort((x, y) => all ? y.start - x.start : x.start - y.start);
     const serial = x => R.sessionsOn(x.day).filter(inKind).indexOf(x) + 1;
     const dayLab = ds => ds === t ? 'Today' : ds === D(t, -1) ? 'Yesterday' : fmtD(ds, { day: 'numeric', month: 'short' });
     const rows = list.map(x => { const ds = x.day;
@@ -503,7 +544,7 @@
         <td class="ss-time">${all ? dayLab(ds) + ' ' : ''}${tm(x.start)} → ${ds === t && !x.auto ? `<button class="link" data-act="edit-end" data-id="${x.id}" title="Edit end time">${tm(x.end)}</button>` : tm(x.end)}</td>
         <td><span class="tag ${x.kind}">${kindName(x.kind)}</span></td><td class="num">${Math.round(sessMins(x))}</td>
         <td class="ss-prod"${tip}><span>${x.auto ? (+x.productivity).toFixed(1) : x.productivity}</span>${ring(x.productivity)}</td>${chCell(R.chapter(x.chapterId), x.subj)}</tr>`; });
-    const liveIn = r && inKind(r) && (all || r.day === t);
+    const liveIn = r && inKind(r) && (all ? inRange(r.day) : r.day === t);
     if (liveIn) {
       const rd = r.day, m = R.chapter(r.chapterId), k = r.auto ? r.kind : R.kindFor(r.chapterId);
       const row = `<tr class="ss-live"><td class="ss-ser"><i class="st-dot st-run"></i>${R.sessionsOn(rd).filter(inKind).length + 1}</td>
@@ -513,13 +554,81 @@
       if (all) rows.unshift(row); else rows.push(row);
     }
     const tot = list.reduce((a, x) => a + sessMins(x), 0), w = tot ? list.reduce((a, x) => a + x.productivity * sessMins(x), 0) / tot : 0;
-    const tabs = `<div class="ss-tabs">${segb('st-sesk', 'st-sesk', [['study', 'Study'], ['practice', 'Practice']], sk)}${segb('st-sess', 'st-sess', [['today', 'Today'], ['all', 'View all']], all ? 'all' : 'today')}</div>`;
+    const tabs = `<div class="ss-tabs">${all ? `<div class="ss-date ${rng ? 'on' : ''}"><button data-act="st-dates" aria-haspopup="dialog" aria-expanded="${!!dp}">${icon('cal')}<span>${rng || 'All dates'}</span></button>${rng ? `<button class="x" data-act="st-dates-clear" aria-label="Show all dates">${icon('close')}</button>` : ''}</div>` : ''}${segb('st-sesk', 'st-sesk', [['study', 'Study'], ['practice', 'Practice']], sk)}${segb('st-sess', 'st-sess', [['today', 'Today'], ['all', 'View all']], all ? 'all' : 'today')}</div>`;
     const what = sk === 'practice' ? 'Real tests, practice and Reviews' : 'Study and Revision on the timer';
-    return `<div class="st-card st-sessions">${head2('Sessions', `${what} · ${all ? 'every session, newest first' : 'today, in order'}`, tabs)}
+    return `<div class="st-card st-sessions">${head2('Sessions', `${what} · ${all ? (rng ? `${rng}, newest first` : 'every session, newest first') : 'today, in order'}`, tabs)}
       ${rows.length ? `<div class="ss-wrap"><table class="ss ${all ? 'all' : ''}"><thead><tr><th>S.no</th><th>Session time</th><th>Session</th><th class="num">Minutes</th><th>Productivity</th><th>Chapter</th></tr></thead><tbody>${rows.join('')}</tbody>
         <tfoot><tr><td></td><td></td><td></td><td class="num"><small>Sum</small><b data-ss-sum data-base="${tot}">${Math.round(tot + (liveIn ? elapsed() / 60000 : 0))}</b></td><td><small>Avg Pro</small><b>${list.length ? w.toFixed(2) : '–'}</b></td><td></td></tr></tfoot></table></div>`
-        : `<div class="st-empty">${icon('clock')}<b>${all ? 'No sessions yet' : 'No sessions yet today'}</b><span>${sk === 'practice' ? 'Open a real test, practice or a Review. Each shows here straight away.' : 'Start the timer. The session shows here straight away.'}</span></div>`}</div>`;
+        : `<div class="st-empty">${icon('clock')}<b>${rng ? `No ${sk === 'practice' ? 'practice' : 'study'} sessions on ${rng}` : all ? 'No sessions yet' : 'No sessions yet today'}</b><span>${rng ? 'Pick other dates, or clear them to see every session.' : sk === 'practice' ? 'Open a real test, practice or a Review. Each shows here straight away.' : 'Start the timer. The session shows here straight away.'}</span></div>`}</div>`;
   }
+
+  /* ---------- the dates of View all: one day, or a first and a last day ----------
+     After OpenSourceUI's date range picker, written again for this app. The first tap shows that day, the second makes it a range. */
+  let dp = null;
+  const dpHas = ds => S.study.sessions.some(x => x.day === ds && inKind(x));
+  function dpBody() {
+    const t = today(), [y, m] = dp.m.split('-').map(Number), first = dp.m + '-01';
+    const note = dp.a ? `<b>${rangeLab(dp.a, dp.b || dp.a)}</b> · ${dp.b && dp.b !== dp.a ? Math.round((P(dp.b) - P(dp.a)) / 864e5) + 1 + ' days' : 'tap another day for a range'}` : 'Tap a day';
+    const head = `<div class="dp-h"><button class="dp-t" data-dp="months" aria-expanded="${dp.months}">${dp.months ? y : fmtD(first, { month: 'long', year: 'numeric' })}${icon('chev')}</button>
+      <span><button data-dp="-1" aria-label="Previous ${dp.months ? 'year' : 'month'}">${icon('back')}</button><button data-dp="1" aria-label="Next ${dp.months ? 'year' : 'month'}" ${(dp.months ? y >= +t.slice(0, 4) : dp.m >= t.slice(0, 7)) ? 'disabled' : ''}>${icon('next')}</button></span></div>
+      <div class="dp-n"><span>${note}</span>${dp.a ? '<button data-dp="clear">Clear</button>' : ''}</div>`;
+    if (dp.months) return head + `<div class="dp-ms">${[...Array(12)].map((_, i) => { const k = `${y}-${pad(i + 1)}`; return `<button data-dpm="${k}" class="${k === dp.m ? 'on' : ''}" ${k > t.slice(0, 7) ? 'disabled' : ''}>${fmtD(k + '-01', { month: 'short' })}</button>`; }).join('')}</div>`;
+    const start = D(first, -weekday(first)), days = [...Array(42)].map((_, i) => D(start, i));
+    return head + `<div class="dp-w" aria-hidden="true">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span>${d}</span>`).join('')}</div><div class="dp-g">${days.map(ds =>
+      `<button data-dpd="${ds}" class="${ds.slice(0, 7) !== dp.m ? 'out' : ''} ${ds === t ? 'now' : ''} ${dpHas(ds) ? 'has' : ''}" ${ds > t ? 'disabled' : ''} aria-label="${fmtD(ds, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${dpHas(ds) ? ', has sessions' : ''}"><span>${+ds.slice(8)}</span></button>`).join('')}</div>`;
+  }
+  // the chosen days, or the range the pointer is about to make
+  function dpMark(hover) {
+    if (!dp || dp.months) return;
+    let a = dp.a, b = dp.b || (dp.a && hover) || dp.a; if (a && b < a) [a, b] = [b, a];
+    dp.el.querySelectorAll('[data-dpd]').forEach(x => { const d = x.dataset.dpd, inn = !!a && a <= d && d <= b;
+      x.classList.toggle('in', inn && a !== b); x.classList.toggle('a', inn && d === a); x.classList.toggle('b', inn && d === b); x.setAttribute('aria-pressed', inn); });
+  }
+  function dpDraw(dir) {
+    const box = dp.el, act = document.activeElement, key = box.contains(act) && (act.dataset.dp || act.dataset.dpd);
+    box.innerHTML = dpBody(); dpMark();
+    const g = box.querySelector('.dp-g, .dp-ms'); if (dir !== undefined && !calm()) g.animate([{ opacity: 0, transform: dir ? `translateX(${dir * 18}px)` : 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,1,.36,1)' });
+    if (key) { const f = box.querySelector(`[data-dp="${key}"], [data-dpd="${key}"]`); (f && !f.disabled ? f : box).focus({ preventScroll: true }); }
+  }
+  function dpPlace() {
+    const b = document.querySelector('.ss-date'); if (!dp) return; if (!b) return dpClose();
+    const r = b.getBoundingClientRect(), w = dp.el.offsetWidth, h = dp.el.offsetHeight, up = innerHeight - r.bottom < h + 14 && r.top > h + 14;
+    const edge = Math.min(innerWidth - 12, b.closest('.st-sessions').getBoundingClientRect().right), left = r.left + w <= edge; dp.el.classList.toggle('left', left);
+    dp.el.style.left = Math.max(12, left ? r.left : r.right - w) + 'px'; dp.el.style.top = (up ? r.top - h - 8 : Math.min(r.bottom + 8, Math.max(12, innerHeight - h - 12))) + 'px'; dp.el.classList.toggle('up', up);
+  }
+  function dpClose(focus) {
+    if (!dp) return; const el = dp.el; dp = null; el.style.pointerEvents = 'none';
+    const a = calm() ? null : el.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)' }], { duration: 140, easing: 'ease-out', fill: 'forwards' }); a ? a.onfinish = () => el.remove() : el.remove();
+    const b = document.querySelector('.ss-date [data-act=st-dates]'); if (b) { b.setAttribute('aria-expanded', 'false'); if (focus) b.focus({ preventScroll: true }); }
+  }
+  function dpOpen() {
+    if (dp) return dpClose(true);
+    const el = document.createElement('div'); el.className = 'dpk st-scope'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pick dates'); el.tabIndex = -1;
+    dp = { el, m: (ui.to || today()).slice(0, 7), a: ui.from || null, b: ui.to || null, months: false };
+    document.body.appendChild(el); dpDraw(); dpPlace(); el.focus({ preventScroll: true });
+    const b = document.querySelector('.ss-date [data-act=st-dates]'); if (b) b.setAttribute('aria-expanded', 'true');
+    el.addEventListener('pointerover', e => { const x = e.target.closest('[data-dpd]'); if (x && dp && dp.a && !dp.b && !x.disabled) dpMark(x.dataset.dpd); });
+    el.addEventListener('pointerleave', () => dpMark());
+    el.addEventListener('click', e => { const x = e.target.closest('button'); if (!x || !dp) return; const [y, m] = dp.m.split('-').map(Number);
+      if (x.dataset.dp === 'clear') { dp.a = dp.b = null; ui.from = ui.to = null; render(); dpDraw(); dpPlace(); }
+      else if (x.dataset.dp === 'months') { dp.months = !dp.months; dpDraw(0); }
+      else if (x.dataset.dp) { const s = +x.dataset.dp; dp.m = SC.dstr(dp.months ? new Date(y + s, m - 1, 1) : new Date(y, m - 1 + s, 1)).slice(0, 7); if (dp.m > today().slice(0, 7)) dp.m = today().slice(0, 7); dpDraw(s); }
+      else if (x.dataset.dpm) { dp.m = x.dataset.dpm; dp.months = false; dpDraw(0); }
+      else if (x.dataset.dpd) dpPick(x.dataset.dpd); });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return dpClose(true); }
+      const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!step || dp.months) return; e.preventDefault();
+      const cur = document.activeElement.dataset.dpd, to = cur ? D(cur, step) : dp.b || dp.a || (dp.m === today().slice(0, 7) ? today() : dp.m + '-01'); if (to > today()) return;
+      if (to.slice(0, 7) !== dp.m) { const s = to.slice(0, 7) > dp.m ? 1 : -1; dp.m = to.slice(0, 7); dpDraw(s); }
+      const f = dp.el.querySelector(`[data-dpd="${to}"]`); if (f) { f.focus(); if (dp.a && !dp.b) dpMark(to); } });
+  }
+  function dpPick(ds) {
+    const second = dp.a && !dp.b; if (second) { [dp.a, dp.b] = ds < dp.a ? [ds, dp.a] : [dp.a, ds]; } else { dp.a = ds; dp.b = null; }
+    ui.from = dp.a; ui.to = dp.b || dp.a; render(); dpDraw(); dpPlace();
+    if (second) { const me = dp; setTimeout(() => { if (dp === me) dpClose(true); }, calm() ? 0 : 320); }
+  }
+  document.addEventListener('pointerdown', e => { if (dp && !dp.el.contains(e.target) && !e.target.closest('.ss-date')) dpClose(); }, true);
+  addEventListener('resize', dpPlace); addEventListener('scroll', dpPlace, { capture: true, passive: true });
 
   /* ---------- 5 · study analytics (the week on the schedule) ---------- */
   const ord = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
@@ -802,10 +911,10 @@
     'st-wk': a => {
       if (schedMode() === 'month') { const [y, m] = cal.anchor.split('-').map(Number); cal.anchor = SC.dstr(new Date(y, m - 1 + +a.dataset.d, 1)); }
       else cal.anchor = D(cal.anchor, 7 * +a.dataset.d);
-      render();
+      reflow(+a.dataset.d);
     },
-    'st-sched': a => { conf.sched = a.dataset.v; saveConf(); render(); },
-    'st-mo-week': a => { conf.sched = 'week'; cal.anchor = a.dataset.d; saveConf(); render(); },
+    'st-sched': a => { if (a.dataset.v === schedMode()) return; conf.sched = a.dataset.v; saveConf(); reflow(0); },
+    'st-mo-week': a => { conf.sched = 'week'; cal.anchor = a.dataset.d; saveConf(); reflow(0); },
     'st-pf': a => { conf.pfMode = a.dataset.v; saveConf(); render(); },
     'pk-s': a => {
       pk.course = a.dataset.id;
@@ -814,16 +923,19 @@
       document.querySelectorAll('.pk-s').forEach(b => { const on = b.dataset.id === pk.course; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
       const q = document.getElementById('pk-q'), l = document.getElementById('pk-list');
       if (q) q.value = '';
-      if (l) { l.innerHTML = pkList(''); l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap'); l.scrollTop = 0; const on = l.querySelector('.pk-row.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+      if (l) { l.innerHTML = pkList(''); l.classList.remove('swap'); void l.offsetWidth; l.classList.add('swap'); const on = l.querySelector('.pk-row.on'); l.scrollTo({ top: on ? Math.max(0, on.parentNode.offsetTop + on.offsetHeight - l.clientHeight + 8) : 0, behavior: 'instant' }); }
+      pkGlide(true);
       document.getElementById('pk-add').disabled = !pk.ch;
     },
     'pk-ch': a => {
       pk.ch = a.dataset.id;
-      document.querySelectorAll('.pk-row').forEach(b => { const on = b === a; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      document.querySelectorAll('.pk-row').forEach(b => { const on = b === a; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); }); pkGlide();
       document.getElementById('pk-add').disabled = false;
     },
-    'st-wk-today': () => { cal.anchor = today(); render(); },
-    'st-sess': a => { ui.sess = a.dataset.v; render(); },
+    'st-wk-today': () => { const d = cal.anchor < today() ? 1 : -1; cal.anchor = today(); reflow(d); },
+    'st-sess': a => { ui.sess = a.dataset.v; dpClose(); render(); },
+    'st-dates': () => dpOpen(),
+    'st-dates-clear': () => { ui.from = ui.to = null; dpClose(); render(); },
     'st-sesk': a => { conf.sessKind = a.dataset.v; saveConf(); render(); },
     'st-plan': a => planModal(a.dataset.d),
     'st-plan-add': a => {
@@ -1001,12 +1113,36 @@
   const _ck = ckCommands;
   ckCommands = function () { const l = _ck.apply(this, arguments); if (view !== 'exam') l.unshift({ ic: 'study', l: run() ? 'Open the running session' : 'Start a study session', g: 'Study', run: () => go('study') }); return l; };
 
+  /* ---------- a change on Study repaints only the cards it changed; the sky, the timer and the rest stay as they are ---------- */
+  let drawn = null;
+  const cards = p => [...p.children].flatMap(s => s.dataset.st === 'focus' ? [...s.children] : [s]);
+  PATCH.study = html => {
+    const box = document.createElement('template'); box.innerHTML = html;
+    const next = box.content.querySelector('.st-page'), page = document.querySelector('#main > .st-page'), old = drawn;
+    if (!next) { drawn = null; return false; }
+    const to = cards(next), at = page ? cards(page) : []; drawn = to.map(x => x.outerHTML);
+    if (!page || !old || at.length !== to.length) return false;
+    const act = document.activeElement;
+    to.forEach((x, i) => { if (drawn[i] === old[i]) return;
+      const sel = at[i].contains(act) && act.dataset && act.dataset.act ? `[data-act="${act.dataset.act}"]` + ['v', 'd', 'id'].filter(k => act.dataset[k]).map(k => `[data-${k}="${act.dataset[k]}"]`).join('') : '';
+      x.style.animation = 'none'; at[i].replaceWith(x); if (sel) { const f = x.querySelector(sel); f && f.focus({ preventScroll: true }); } });
+    return true;
+  };
+  // the schedule changes shape in place: its height eases to the new one while the days fade in
+  function reflow(dir) {
+    const was = document.querySelector('.st-week .wk-grid'), h = was ? was.offsetHeight : 0; render();
+    const g = document.querySelector('.st-week .wk-grid'); if (!g || !h || calm()) return;
+    const n = g.offsetHeight, ease = 'cubic-bezier(.22,1,.36,1)';
+    if (n !== h) g.animate([{ height: h + 'px' }, { height: n + 'px' }], { duration: 380, easing: ease });
+    [...g.children].forEach(c => { if (!c.matches('.wk-dow')) c.animate([{ opacity: 0, transform: `translateX(${dir * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ease }); });
+  }
+
   /* ---------- every render: S.study ready, the open activity on the clock, the page in Study's look ---------- */
   const _render = render;
   render = function () {
     ensure(); syncAuto();
     const out = _render.apply(this, arguments);
-    const main = $('#main'), on = view === 'study';
+    const main = $('#main'), on = view === 'study'; if (!on) dpClose();
     main.classList.toggle('st-scope', on);
     if (on) { main.querySelectorAll('.seg').forEach(placeSeg2); enhanceSelects(main); }
     document.querySelectorAll('.st-skyset .seg').forEach(g => placeSeg(g));

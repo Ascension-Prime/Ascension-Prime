@@ -14,7 +14,7 @@
   go = function () {
     const r = _go.apply(this, arguments); clearTimeout(goT);
     // the class goes once the page has arrived, so redrawing Today (a sync, a change) never raises the sun again
-    goT = setTimeout(() => $('#main').classList.remove('pg-in'), 700); return r;
+    goT = setTimeout(() => $('#main').classList.remove('pg-in'), 900); return r;
   };
 
   /* ================= the navigation: one pill glides to the chosen page (app dock) ================= */

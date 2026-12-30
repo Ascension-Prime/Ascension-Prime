@@ -1510,7 +1510,7 @@ function checkDay(){
 }
 
 /* ===================== router ===================== */
-let view='today',arg=null,timerH=null;const VIEWS={},HOOKS={},ACT={};
+let view='today',arg=null,timerH=null;const VIEWS={},HOOKS={},ACT={},PATCH={};   // PATCH[view](html): repaints only what changed; false = draw the whole page
 let booted=false;
 // pages swap at once: no view transition (it snapshots the whole page and swallows clicks while it plays);
 // a short opacity fade on the new page (CSS .pg-in) never blocks input
@@ -1521,7 +1521,7 @@ function render(){
   if(view==='rivalry'&&$('#rv')){$('#nav').innerHTML=navHTML();return}   // the page inside goes on as it is
   document.body.dataset.mode=view==='exam'?'exam':(view==='setup'||view==='lock')?'gate':'app';
   $('#nav').innerHTML=navHTML();
-  $('#main').innerHTML=VIEWS[view](arg)||'';
+  const html=VIEWS[view](arg)||'';if(!(PATCH[view]&&PATCH[view](html)))$('#main').innerHTML=html;
   if(HOOKS[view])HOOKS[view](arg);afterRender();
 }
 const IC={
@@ -1559,11 +1559,11 @@ function navHTML(){
   return`<div class="brand"><span class="mark" data-mark="stack"></span><b>Ascension</b><button class="iconbtn nav-hide" data-act="navtoggle" aria-label="Hide sidebar" title="Hide sidebar">${svg('sidebar')}</button></div>
    <button class="cmdk" data-act="cmdk" aria-label="Search and jump (${MOD} K)">${svg('search')}<span>Jump to…</span></button>
    <div class="mtop"><div class="brand-sm"><span class="mark" data-mark="stack"></span><b>Ascension</b></div><span class="lvl-chip">Level ${lv}</span>${themeBtn()}${ib('rivalry','Rivalry')}${ib('achievements','Achievements')}${ib('settings','Settings')}</div>
-   <div class="navlist">${it('today','Today','Today')}${it('study','Study','Study')}${it('real','Real test','Test')}${it('practice','Practice','Practice')}${it('review','Review','Review',rc||'')}<span class="nav-gap" aria-hidden="true"></span>${it('dashboard','Dashboard','Stats')}${it('rivalry','Rivalry','Rivalry','',1)}${it('achievements','Achievements','Awards','',1)}${it('settings','Settings','Settings','',1)}</div>
+   <div class="navlist">${it('today','Today','Today')}${it('study','Study','Study')}${it('real','Real test','Test')}${it('practice','Practice','Practice')}${it('review','Review','Review',rc||'')}<span class="nav-gap" aria-hidden="true"></span>${it('dashboard','Dashboard','Stats')}${it('rivalry','Rivalry','Rivalry','',1)}${it('settings','Settings','Settings','',1)}</div>
    <div class="nav-foot">
     <div class="today-mini" title="Today’s sheet: the study target, then questions and Review"><span class="bub ${StudyCore.bubble1(S,today())?'filled':''}"></span><span class="bub ${t1Of(today())&&t2Of(today())?'filled':''}"></span><b>Today</b><span class="muted"><span data-study-min>${mins}</span> min</span></div>
     <div class="lvl"><b>Level ${lv}</b><span class="muted">${fmt(S.xp-lo)} / ${fmt(hi-lo)} XP</span></div><div class="xpbar"><i style="width:${(S.xp-lo)/(hi-lo)*100}%"></i></div>
-    <div class="foot-row">${themeBtn()}<button class="iconbtn" data-act="keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">${svg('keyboard')}</button><button class="iconbtn" data-act="cmdk" aria-label="Search and jump" title="Search and jump (${MOD} K)">${svg('search')}</button></div>
+    <div class="foot-row">${themeBtn()}<button class="iconbtn" data-act="keys" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">${svg('keyboard')}</button><button class="iconbtn" data-act="cmdk" aria-label="Search and jump" title="Search and jump (${MOD} K)">${svg('search')}</button>${ib('achievements','Achievements')}</div>
    </div>`;
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f){e.preventDefault();f(el,e)}});
@@ -2401,7 +2401,7 @@ boot();
 </script>
 <script src="prime.js"></script><script src="merge.js"></script>
 <script src="timing.js"></script><script src="star.js"></script><script src="study.js"></script>
-<script src="host.js"></script><script src="login.js"></script><script src="lock.js"></script><script src="cloud.js"></script><script src="ui.js"></script>
+<script src="host.js"></script><script src="login.js"></script><script src="lock.js"></script><script src="cloud.js"></script><script src="ui.js"></script><script src="scenes.js"></script>
 <script>if(window.SAMPLE){const s=document.createElement('script');s.src='sample.js';document.body.appendChild(s)}else if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

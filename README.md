@@ -14,6 +14,7 @@ lock.js                 the closed page after a fall in Rivalry
 study-core.js           Study rules: sessions, targets, productivity, weekly awards
 study.js, study.css     the Study page and the session log
 ui.js, ui.css           the look of Today, the menu, messages, Ctrl K and solution rows; no rules in it
+scenes.js               the seven drawn backgrounds with their light, sound and full screen, and Settings → Background; off until one is picked
 mastery.js, star.js     Mastered rules and star
 options.js, timing.js   option order, question timers
 neet-syllabus.js        NEET (UG) 2026 chapters
@@ -29,4 +30,4 @@ Without an address in `prime.js` the login button opens the app only on this com
 
 ## Credits
 
-- The look in `ui.css` and `ui.js` is inspired by [OpenSourceUI](https://opensourceui.in) by Bidyut Kundu, written again for this app.
+- The look in `ui.css` and `ui.js`, six of the seven backgrounds in `scenes.js` (Soft snow is the app's own) and the date picker in `study.js` are inspired by [OpenSourceUI](https://opensourceui.in) by Bidyut Kundu, written again for this app.

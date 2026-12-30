@@ -187,3 +187,15 @@ test('syllabus: chapter numbers are the current NCERT ones; p-Block follows them
   assert.equal(N.chapter('chem11-08').ch.title, 'The p-Block Elements (Groups 13 and 14)');
   assert.equal(N.chapter('phy12-15').ch.n, null);
 });
+
+test('calendar: a chapter finished on a later day is one long card from its first planned day; a week cuts it where it ends', () => {
+  const plan = [{ id: 'p1', chapterId: 'a', day: '2026-12-28' }, { id: 'p2', chapterId: 'a', day: '2026-12-29' }, { id: 'p3', chapterId: 'b', day: '2026-12-30' },
+    { id: 'p4', chapterId: 'c', day: '2026-12-29' }, { id: 'p5', chapterId: 'd', day: '2026-12-20', rm: 1 }, { id: 'p6', chapterId: 'e', day: '2026-12-25' }];
+  const sp = C.spans(plan, { a: '2026-12-30', b: '2026-12-30', d: '2026-12-22', e: '2026-12-28' });
+  // b was done on its own day, c is not done, d was taken off the plan
+  assert.deepEqual(sp.map(s => [s.id, s.pid, s.from, s.to]), [['e', 'p6', '2026-12-25', '2026-12-28'], ['a', 'p1', '2026-12-28', '2026-12-30']]);
+  const week = ['2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'];
+  assert.deepEqual(C.lanes(sp, week).map(l => [l.span.id, l.a, l.b, l.line, l.cutL, l.cutR]), [['e', 0, 1, 0, true, false], ['a', 1, 3, 1, false, false]]);
+  assert.deepEqual(C.lanes(sp, ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26']).map(l => [l.span.id, l.a, l.b, l.cutR]), [['e', 5, 6, true]]);
+  assert.deepEqual(C.lanes(sp, ['2027-01-03', '2027-01-04']), []);
+});

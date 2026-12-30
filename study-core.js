@@ -177,6 +177,22 @@
     return m;
   };
 
+  /* ---------- the schedule: a chapter planned on one day and finished on a later one is one card over all the days between ---------- */
+  C.spans = (plan, done) => {
+    const m = {};
+    plan.forEach(p => { const to = done[p.chapterId]; if (p.rm || !to || p.day >= to) return; const o = m[p.chapterId]; if (!o || p.day < o.from) m[p.chapterId] = { id: p.chapterId, pid: p.id, from: p.day, to }; });
+    return Object.values(m).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : a.to > b.to ? -1 : a.to < b.to ? 1 : 0);
+  };
+  // the pieces of those cards inside one row of days, each on the first free line: a..b are columns, cutL/cutR say it goes on
+  C.lanes = (spans, days) => {
+    const lines = [], first = days[0], last = days[days.length - 1];
+    return spans.filter(s => s.from <= last && s.to >= first).map(s => {
+      const a = Math.max(0, days.indexOf(s.from)), b = s.to > last ? days.length - 1 : days.indexOf(s.to);
+      let line = lines.findIndex(end => end < a); if (line < 0) line = lines.length; lines[line] = b;
+      return { span: s, a, b, line, cutL: s.from < first, cutR: s.to > last };
+    });
+  };
+
   root.StudyCore = C;
   if (typeof module !== 'undefined' && module.exports) module.exports = C;
 })(typeof window !== 'undefined' ? window : globalThis);
