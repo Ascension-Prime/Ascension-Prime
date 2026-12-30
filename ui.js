@@ -116,12 +116,6 @@
     L.addEventListener('scroll', () => move(true), { passive: true });
   }
 
-  /* ================= the first screen stands on the same horizon ================= */
-  const sky = () => `<div class="gate-sky" data-sky="${part(new Date().getHours())}">${horizon(.55)}</div>`, _setup = VIEWS.setup;
-  VIEWS.setup = a => { const h = _setup(a); return h && sky() + h; };
-  // where there is a login page (login.js), it covers the app
-  if (window.Login) { const under = () => { const b = q('body>.lg'); if (b && !q('.gate-sky', b)) b.insertAdjacentHTML('afterbegin', sky()); }; under(); new MutationObserver(under).observe(document.body, { childList: true }); }
-
   /* ================= after every render ================= */
   const _render = render;
   render = function () { const r = _render.apply(this, arguments); qa('[data-dayleft]').forEach(mirror); return r; };

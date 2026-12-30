@@ -13,7 +13,7 @@ rivalry/                the Rivalry page; api.js talks to the backend, sample.js
 lock.js                 the closed page after a fall in Rivalry
 study-core.js           Study rules: sessions, targets, productivity, weekly awards
 study.js, study.css     the Study page and the session log
-ui.js, ui.css           the look of Today, the menu, messages, Ctrl K, solution rows and the first screen; no rules in it
+ui.js, ui.css           the look of Today, the menu, messages, Ctrl K and solution rows; no rules in it
 mastery.js, star.js     Mastered rules and star
 options.js, timing.js   option order, question timers
 neet-syllabus.js        NEET (UG) 2026 chapters

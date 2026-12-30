@@ -91,21 +91,3 @@
 .ui #ck-list li>*{position:relative}
 .ui #ck-list li{transition:color 120ms var(--ease)}
 .ui #ck-list li svg{transition:color 120ms var(--ease)}
-
-/* ================= the first screen ================= */
-.ui .gate-sky{position:fixed;inset:0;z-index:-1;--h-ink:inherit}
-.ui[data-theme] body[data-mode=gate]:has(.gate-sky){background:transparent}
-.ui .gate-sky~.page-head{text-align:center}
-.ui .gate-sky~.sheet{box-shadow:var(--sh-3)}
-.ui .gate-sky[data-sky=night]~.page-head h1,.ui[data-theme=dark] .gate-sky~.page-head h1{color:#f4f6fb}
-.ui .gate-sky .hz-stars circle{r:.45px}
-
-/* the login page: its mark is the bright thing there, so no sun; low hills keep the text on clear sky. The joining page is long, so it stays plain */
-.ui .lg .gate-sky{position:absolute;z-index:0}
-.ui .lg.long .gate-sky,.ui .lg .hz-sun{display:none}
-.ui .lg .hz .r1{transform:translateY(66px)}.ui .lg .hz .r2{transform:translateY(50px)}.ui .lg .hz .r3{transform:translateY(22px)}
-.ui .lg h1:focus-visible{outline:0}
-.ui .lg:not(.long) .lg-copy{--lmut:rgba(20,22,28,.78);--lfill:rgba(255,255,255,.62);--lbad:#a80016}
-.ui[data-theme=paper] .lg:not(.long) .lg-copy{--lmut:rgba(43,34,25,.78)}
-.ui[data-theme=dark] .lg:not(.long) .lg-copy,.ui .lg:not(.long):has(.gate-sky[data-sky=night]) .lg-copy{--link-ink:#f4f6fb;--lmut:rgba(232,237,250,.8);--lfill:rgba(255,255,255,.16);--lact:#f4f6fb;--lact-ink:#121317;--lbad:#ff8a80;--lfocus:#8cc4ff;color:var(--link-ink)}
-.ui .lg:not(.long):has(.gate-sky[data-sky=night])>.lg-name{color:#f4f6fb}
