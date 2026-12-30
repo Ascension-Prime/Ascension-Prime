@@ -2685,6 +2685,109 @@ Object.assign(FIGS, (() => {
   };
 })());
 /* end of 2022-S3 */
+/* Paper 2020-E1 */
+Object.assign(FIGS, (() => {
+  const {svg, path, line, circle, rect, dot, group, arrow, text, resistor, benzene, dbond, orGate} = Fig;
+  const S = {a: 'start'}, E = {a: 'end'}, I = {i: 1}, T = {s: 13}, n = v => +v.toFixed(2);
+  const not = (x, y) => path(`M${x} ${y - 11}V${y + 11}L${x + 19} ${y}Z`, 'bg') + circle(x + 23, y, 4, 'bg');
+  const dip = (x1, y1, x2, y2) => { const l = Math.hypot(x2 - x1, y2 - y1), a = (x2 - x1) / l, b = (y2 - y1) / l, p = [x1 + 5 * a, y1 + 5 * b]; return arrow(x1, y1, x2, y2, {head: 5, cls: 'thin'}) + line(`${n(p[0] - 4 * b)} ${n(p[1] + 4 * a)}L${n(p[0] + 4 * b)} ${n(p[1] - 4 * a)}`, 'thin'); };
+  const mol = (b, name, says) => svg([-76, -66, 152, 150], b + text(0, 58, name) + text(0, 77, 'μ = 0', T), says, 1.1);
+  const rho = k => svg([-34, -104, 172, 132], arrow(0, 0, 0, -96) + arrow(0, 0, 118, 0) + {1: () => line('0 -26L106 -70', 'bold'), 2: () => path('M10 -88C18 -48 38 -20 78 -5', 'bold'), 3: () => path('M0 -10C44 -10 74 -36 82 -86', 'bold'), 4: () => path('M12 -84C48 -80 80 -56 92 -12', 'bold')}[k]() + text(-15, -48, 'ρ', I) + text(98, 19, 'T', I),
+    'ρ against T: ' + {1: 'a straight line rising from a positive value', 2: 'a curve that falls steeply and then flattens', 3: 'a curve that starts level at a small positive value and then rises more and more steeply', 4: 'a curve that falls more and more steeply'}[k], 1.05);
+  const gates = s => svg([-4, -4, s ? 262 : 240, 116], line('24 22H50M76 22H112V40H140M24 84H50M76 84H112V66H140M194 53H212') + not(50, 22) + not(50, 84) + orGate(130, 31, 54, 44) + circle(188, 53, 4, 'bg') + text(12, 27, 'A', I) + text(12, 89, 'B', I) + text(222, 58, 'Y', I) + (s ? text(98, 14, 'A', I) + line('93 0H103', 'thin') + text(98, 104, 'B', I) + line('93 90H103', 'thin') : ''),
+    'A and B each go through a NOT gate, and the two outputs go to a NOR gate that gives Y', 1.15);
+
+  return {
+    /* ---- chemistry ---- */
+    n20_98: () => mol(text(0, 5, 'B') + line('0 -8V-34M-8 6L-31 20M8 6L31 20') + text(0, -39, 'F') + text(-38, 29, 'F') + text(38, 29, 'F') + dip(9, -9, 9, -34) + dip(-9, 19, -27, 30.5) + dip(9, 19, 27, 30.5), 'BF_3', 'BF3: three equal bond dipoles 120° apart') +
+      mol(text(0, 5, 'Be') + text(-40, 5, 'F') + text(40, 5, 'F') + line('-13 0H-33M13 0H33') + dip(-12, -11, -34, -11) + dip(12, -11, 34, -11), 'BeF_2', 'BeF2: two equal bond dipoles in opposite directions') +
+      mol(text(0, 5, 'C') + text(-40, 5, 'O') + text(40, 5, 'O') + dbond(-9, 0, -32, 0) + dbond(9, 0, 32, 0) + dip(-10, -11, -32, -11) + dip(10, -11, 32, -11), 'CO_2', 'CO2: two equal bond dipoles in opposite directions') +
+      mol(benzene(0, -8, 17) + line('0 -25V-36M0 9V20') + text(0, -40, 'Cl') + text(0, 34, 'Cl') + dip(13, -26, 13, -46) + dip(13, 10, 13, 30), '1,4-dichlorobenzene', '1,4-dichlorobenzene: the two C–Cl dipoles point in opposite directions'),
+    n20_103: () => svg([-10, -12, 176, 62], [0, 1, 2, 3, 4].map(i => rect(i * 22, 0, 22, 22) + (i < 4 ? arrow(i * 22 + 11, 19, i * 22 + 11, 3, {head: 5}) : '')).join('') + rect(132, 0, 22, 22) + text(55, 41, '3d', I) + text(143, 41, '4s', I), 'Five 3d orbitals, four of them with one electron each and one empty. The 4s orbital is empty', 1.1),
+    n20_119: () => { const u = x => line(`${x} 0L${x + 20} 14H${x + 0}`, ''); return svg([-46, -42, 226, 98], line('0 24L26 6M96 6L122 24') + dbond(42, 0, 80, 0) + line('28 -8L16 -20M94 -8L106 -20') + text(34, 5, 'C') + text(88, 5, 'C') + text(12, -24, 'CH_3', E) + text(110, -24, 'H', S) + text(-6, 35, 'CH_2') + text(130, 35, 'CH_2') + line('-20 30H-42M144 30H164') + path('M-26 -8H-32V46H-26M150 -8H156V46H150') + text(160, 52, 'n', {...S, ...I}), 'cis-1,4-polyisoprene: the two CH2 groups lie on the same side of the C=C bond, with CH3 and H on the other side. The unit repeats n times', 1.1); },
+    n20_121: () => {
+      const up = (x, y, t, o = {}) => line(`${x} ${y}V${y - 15}`) + text(x + (o.dx || 0), y - 19, t, o), dn = (x, y, t, o = {}) => line(`${x} ${y}V${y + 15}`) + text(x + (o.dx || 0), y + 28, t, o);
+      return svg([-32, -86, 334, 182], line('0 0L22 -34H57M73 -24L90 0L66 34H22L0 0') + text(66, -29, 'O') +
+        up(22, -34, 'CH_2OH', {...S, dx: -5}) + dn(22, -34, 'H') + up(0, 0, 'H') + dn(0, 0, 'HO', {dx: -4}) + up(22, 34, 'OH', {dx: 5, s: 13}) + dn(22, 34, 'H') + up(66, 34, 'H') + dn(66, 34, 'OH', {dx: 5}) + up(90, 0, 'H') +
+        line('90 0V14H110M124 14H146V0') + text(117, 19, 'O') +
+        line('146 0L178 -23M196 -23L226 0L208 28H164L146 0') + text(187, -22, 'O') + up(146, 0, 'HOH_2C', {a: 'end', dx: 6}) + up(164, 28, 'H') + dn(164, 28, 'OH', {dx: 5}) + up(208, 28, 'HO', {dx: -4}) + dn(208, 28, 'H') + up(226, 0, 'OH', {dx: 5}) + dn(226, 0, 'CH_2OH', {...S, dx: -5}) +
+        text(45, 88, 'α-D-Glucose', T) + text(186, 88, 'β-D-Fructose', T), 'Sucrose: the six-membered ring of α-D-glucose joined through an oxygen atom to the five-membered ring of β-D-fructose', 1.2); },
+    /* ---- physics ---- */
+    n20_148: () => svg([-24, -58, 244, 88], arrow(-14, 0, 158, 0) + arrow(0, 16, 0, -50) + line('0 0H130', 'bold') + dot(0, 0, 4) + dot(130, 0, 6) + dot(87, 0, 2.6) + text(8, -14, '5 kg', S) + text(130, -14, '10 kg') + text(87, -10, 'cm', T) + text(8, 20, '(0, 0)', {...S, ...T}) + text(87, 20, '(x_{cm}, 0)', T) + text(140, 20, '(100, 0)', T) + text(168, 5, 'x (cm)', {...S, ...T}) + text(-11, -44, 'y', I), '5 kg at the origin and 10 kg at 100 cm on the x-axis; the centre of mass lies between them, nearer to 10 kg', 1.2),
+    n20_156: () => svg([-6, -26, 192, 90], line('0 20H26M144 20H170M68 40V60') + rect(26, 0, 118, 40, 'bg') + line('60 0V40M76 0V40') + text(43, -8, 'E') + text(68, -8, 'B') + text(110, -8, 'C'), 'A transistor: a medium-sized emitter E, a very thin base B in the middle and a large collector C', 1.15),
+    n20_160: () => svg([-86, -36, 172, 194], circle(0, 0, 24) + dot(0, 0, 3.4) + line('-24 0V74M24 0V104') + rect(-39, 74, 30, 30, 'bg') + rect(9, 104, 30, 44, 'bg') + text(-44, 94, '4 kg', {...E, s: 13}) + text(44, 131, '6 kg', {...S, s: 13}), 'A string over a pulley with 4 kg hanging on the left and 6 kg hanging lower on the right', 1.15),
+    n20_163: rho,
+    n20_164: () => svg([-6, -8, 244, 82], line('0 25H24M208 25H232') + rect(24, 0, 184, 50, 'bg') + [54, 91, 128, 165].map((x, i) => rect(x, 0, 10, 50, 'ink') + text(x + 5, 66, ['Yellow', 'Violet', 'Brown', 'Gold'][i], {s: 12})).join(''), 'A resistor with four bands in this order: yellow, violet, brown, gold', 1.25),
+    n20_177: () => svg([-24, -10, 150, 140], rect(0, 4, 50, 100, 't1') + D.floor(-14, 84, 104) + arrow(60, 4, 60, 26) + arrow(60, 42, 60, 64) + arrow(60, 80, 60, 103) + text(67, 20, '20 m/s', {...S, ...T}) + text(67, 58, 'g', {...S, i: 1}) + text(67, 96, '80 m/s', {...S, ...T}), 'A tower. The ball leaves the top at 20 m/s downward, accelerates with g and hits the ground at 80 m/s', 1.15),
+    n20_179: () => svg([-6, -4, 240, 162], line('20 78V24H40M196 24H208V78M20 78V134M208 78V134M114 24V38M114 64V78') + line('20 78H208', 'bold') + resistor(40, 24, 104, 24) + line('104 24H132') + resistor(132, 24, 196, 24) + D.meter(114, 51, 'G', 13) + D.battery(20, 134, 208, 134) + dot(114, 24, 2.6) + dot(114, 78, 2.6) + text(72, 11, 'P', I) + text(164, 11, 'Q = 10 Ω', T) + text(114, 14, 'C', I) + text(10, 82, 'A', I) + text(219, 82, 'B', I) + text(114, 94, 'D', I) + text(64, 95, 'l_1', I) + text(164, 95, 'l_2', I), 'Metre bridge: P in the left gap and Q = 10 Ω in the right gap. The galvanometer G joins C to the balance point D, which divides the wire AB into l1 and l2', 1.2),
+    n20_180: gates
+  };
+})());
+/* end of 2020-E1 */
+/* Paper 2021-M4 */
+Object.assign(FIGS, (() => {
+  const {svg, path, line, circle, rect, dot, group, arrow, text, resistor, capacitor, benzene, polygon, andGate, orGate} = Fig;
+  const {both, dim, curve, angle, wide, coil, source, wall} = D;
+  const S = {a: 'start'}, E = {a: 'end'}, I = {i: 1}, T = {s: 13}, n = v => +v.toFixed(2);
+
+  /* cyclohexane with a group up, a side chain and CH3 below it: the keto-ester of the NaBH4 question and its products */
+  D.shapes.ketoester = ({up, u}) => { const k = D.shapes.seq({shape: 'seq', u}), hex = polygon([0, 1, 2, 3, 4, 5].map(i => Fig.corner(0, 0, 22, i).map(n)));
+    return {b: hex + (up === '=O' ? Fig.dbond(0, -22, 0, -38) + text(0, -42, 'O') : line('0 -22V-38') + text(-5.5, -42, up, S)) + line('19 -11L33 -19') + group(`translate(${n(36 + k.l)} -19)`, k.b) + line('19 11L33 19') + text(35, 25, 'CH_3', S), l: 20, r: 36 + k.l + k.r, u: 60, d: 30,
+      says: `cyclohexane ring with ${up} on carbon 1, ${k.says} on carbon 2 and CH3 on carbon 3`}; };
+
+  const isotherm = (m, t) => { const x0 = Math.sqrt(m); return path(`M${n(m / 104)} -104` + Array.from({length: 40}, (_, i) => { const x = m / 104 + (132 - m / 104) * (i + 1) / 40; return `L${n(x)} ${n(-m / x)}`; }).join(''), 'bold'); };
+  const boyle = k => svg([-44, -122, 262, 162], arrow(0, 0, 0, -116) + arrow(0, 0, 150, 0) + text(-30, -58, 'Pressure (P)', {r: -90, s: 13}) + text(-14, -58, '(bar)', {r: -90, s: 13}) + text(72, 18, 'Volume (V)', T) + text(72, 33, '(dm^3)', T) +
+      (k === 1 || k === 4 ? [1200, 3000, 5000].map(m => isotherm(m)).join('') + (k === 4 ? ['200 K', '400 K', '600 K'] : ['600 K', '400 K', '200 K']).map((t, i) => text(138, [-4, -18, -34][i], t, {...S, ...T})).join('')
+        : k === 2 ? line('0 -62H132', 'bold') + text(66, -70, '(200 K, 400 K, 600 K)', T) : line('0 0L74 -100M0 0L106 -84M0 0L132 -58', 'bold') + text(80, -100, '200 K', {...S, ...T}) + text(112, -80, '400 K', {...S, ...T}) + text(137, -52, '600 K', {...S, ...T})),
+      'Pressure against volume: ' + {1: 'three falling curves, 200 K on the outside, 400 K in the middle and 600 K nearest the axes', 2: 'one horizontal line for 200 K, 400 K and 600 K', 3: 'three straight lines from the origin, 200 K the steepest and 600 K the least steep', 4: 'three falling curves, 600 K on the outside, 400 K in the middle and 200 K nearest the axes'}[k], 1.05);
+  const pe = k => { const [a, b, p] = {1: [-24, -38, -86], 2: [-48, -32, -90], 3: [-36, -36, -90], 4: [-20, -60, -84]}[k];
+    return svg([-44, -116, 194, 142], arrow(0, 0, 0, -108) + arrow(0, 0, 128, 0) + path(`M10 ${a}C34 ${a} 36 ${p} 58 ${p}C80 ${p} 80 ${b} 106 ${b}`, 'bold') + text(12, a + 16, 'A') + text(106, b + 16, 'B') + text(-24, -44, 'PE', T) + arrow(-24, -58, -24, -82, {head: 5}) + text(64, 18, 'Reaction progress', T),
+      `Potential energy against reaction progress: from A over a hump to B, which is ${{1: 'a little higher than A', 2: 'lower than A', 3: 'at the same level as A', 4: 'much higher than A'}[k]}`, 1.05); };
+  const bgraph = k => svg([-40, -98, 178, 124], arrow(0, 0, 0, -92) + arrow(0, 0, 122, 0) + {1: () => path('M0 0C56 -8 92 -34 96 -84', 'bold'), 2: () => line('0 0L104 -80', 'bold'), 3: () => line('0 0L40 -66', 'bold') + curve(x => -66 * 40 / x, 40, 112) + line('40 0V-66', 'dash'), 4: () => path('M0 0C4 -48 40 -76 108 -74', 'bold')}[k]() +
+      text(-20, -34, 'B', I) + arrow(-20, -48, -20, -70, {head: 5}) + text(52, 19, 'r', I) + arrow(62, 14, 86, 14, {head: 5}),
+      'B against r: ' + {1: 'a curve from the origin that rises more and more steeply', 2: 'a straight line rising from the origin', 3: 'a straight line rising from the origin to a peak, then a falling curve', 4: 'a curve from the origin that rises quickly and levels off'}[k], 1.05);
+  /* levels between the times t1 to t6; 1 high, 0 low */
+  const wave = (y, h, bits, x0 = 0) => { let d = ''; bits.forEach((b, i) => { const x = x0 + (i ? 14 + i * 26 : 0), Y = y - b * h; d += i ? `V${Y}H${x0 + 14 + (i + 1) * 26}` : `M${x0} ${Y}H${x0 + 40}`; }); return path(d, 'bold'); };
+  const tick = i => 14 + i * 26;                                   /* x of t1 to t6 */
+  const zigzag = [[98, 14], [73, 0], [49, 14], [24, 0], [0, 14], [0, 43], [24, 57], [49, 43], [73, 57], [98, 43]];
+  const sex = (x, y) => circle(x, y, 5) + line(`${x} ${y + 5}V${y + 14}M${x - 4} ${y + 10}h8M${x + 3.5} ${y - 3.5}L${x + 10} ${y - 10}M${x + 5} ${y - 10}h5v5`);
+
+  return {
+    /* ---- physics ---- */
+    n21_4: () => svg([-4, -20, 256, 142], line('0 48H28V12M28 48V84M212 12V84M212 48H240') + capacitor(28, 12, 116, 12) + line('116 12H212') + capacitor(28, 84, 116, 84) + line('116 84H212') + capacitor(130, 12, 130, 84) + text(72, -5, 'C', I) + text(72, 112, 'C', I) + text(149, 53, 'C', I), 'Two capacitors C in the upper and lower branches. A third capacitor C joins the two wires after them, and these wires meet at the right', 1.2),
+    n21_5: s => { const f = v => n(v), M = [45, 77.94], u = [.866, -.5], P = (k) => `${f(M[0] + u[0] * k)} ${f(M[1] + u[1] * k)}`;
+      return svg([s ? -72 : -10, -8, s ? 186 : 124, 180], polygon([[0, 0], [90, 155.88], [0, 155.88]], 'bold') + line('0 143.9H12V155.88') + arrow(M[0] + u[0] * 58, M[1] + u[1] * 58, M[0], M[1], {at: s ? .5 : 1}) + line(`${P(9)}L${f(M[0] + u[0] * 9 - 4.5)} ${f(M[1] + u[1] * 9 - 7.79)}L${f(M[0] - 4.5)} ${f(M[1] - 7.79)}`) + angle(90, 155.88, 17, 120, 180) + text(64, 146, '60°', T) +
+        (s ? arrow(M[0], M[1], 0, 103.92, {at: .55}) + arrow(0, 103.92, -26, 148.95) + line('-60 103.92H34', 'dash') + angle(0, 103.92, 22, 0, 30, '', 1) + text(42, 100, '30°', {s: 11}) + angle(0, 103.92, 18, 180, 240) + text(-25, 123, 'e', {...I, ...T}) : ''),
+        'A prism with a right angle at the lower left and 60° at the lower right. The ray falls on the sloping face along its normal' + (s ? ', goes straight in, meets the vertical face at 30° to the normal and comes out at the angle e' : ''), 1.15); },
+    n21_6: () => svg([-6, -72, 176, 144], line('0 0L104 -60M0 0H128M0 0L104 60', 'dash') + arrow(100, -57.7, 104, -60) + arrow(124, 0, 130, 0) + arrow(100, 57.7, 104, 60) + line('52 -9H86', 'bold') + dot(52, -9, 3) + dot(86, -9, 3) + text(48, 18, '+q') + text(86, 18, '−q') + text(145, 5, 'E', I) + arrow(138, -12, 152, -12, {head: 4, cls: 'thin'}), 'Field lines spread out to the right from one point. A dipole lies along the middle line, with +q on the left and −q on the right', 1.25),
+    n21_17: () => svg([-26, -30, 208, 136], line('0 72H140') + arrow(0, 72, 140, 72, {at: .72}) + line('48 72V0') + arrow(48, 0, 132, 0) + both(70, 1, 70, 71) + text(78, 41, '20 cm', S) + text(-12, 77, 'P', I) + text(152, 77, 'Q', I) + text(98, 94, '5 A') + text(76, -14, 'Electron v = 10^5 m/s', T), 'The conductor PQ carries 5 A from P to Q. The electron moves parallel to it, 20 cm away, at 10^5 m/s', 1.2),
+    n21_20: () => svg([-6, -18, 262, 142], line('0 0V80H250V0') + coil(0, 0, 90, 0) + capacitor(90, 0, 160, 0) + resistor(160, 0, 250, 0) + dim(1, 32, 89, 32, '40 V', T) + dim(91, 32, 159, 32, '10 V', T) + dim(161, 32, 249, 32, '40 V', T) + source(125, 80, 13) + text(125, 112, 'V', I), 'A coil, a capacitor and a resistor in series with an AC source V. The potential differences are 40 V, 10 V and 40 V', 1.15),
+    n21_26: bgraph,
+    n21_38: k => k === 'in' ? svg([-48, -22, 262, 162], [['A', 28, [0, 1, 0, 1, 0, 1, 0]], ['B', 74, [0, 0, 1, 1, 0, 0, 0]], ['C', 128, [1, 1, 0, 0, 1, 1, 1]]].map(([t, y, b]) => wave(y, 20, b) + text(-36, y - 4, t, I) + text(-12, y - 15, '5', T) + text(-12, y + 5, '0', T)).join('') + [0, 1, 2, 3, 4, 5].map(i => line(`${40 + i * 26} 6V128`, 'thin dash') + text(40 + i * 26, -6, `t_${i + 1}`, T)).join(''),
+        'Inputs, 5 for high and 0 for low. A is high from t1 to t2, t3 to t4 and t5 to t6. B is high from t2 to t4. C is low from t2 to t4 and high at all other times', 1.2) :
+      k === 'gate' ? svg([-18, -14, 262, 160], line('4 14H60M4 66H30M30 34H60M30 34V98H60M4 118H60M104 24H130V56H158M116 108H130V76H158M200 66H222') + andGate(60, 4, 44, 40) + andGate(60, 88, 44, 40, true) + orGate(150, 46, 50, 40) + [[4, 14], [4, 66], [4, 118], [222, 66]].map(([x, y]) => circle(x, y, 3, 'bg')).join('') + text(4, 5, 'A', I) + text(4, 57, 'B', I) + text(4, 109, 'C', I) + text(222, 86, 'y', I), 'A and B go to an AND gate. B and C go to a NAND gate. Both outputs go to an OR gate that gives y', 1.15) :
+      svg([-22, -22, 262, 50], (k === 1 ? line('0 20H196', 'bold') + [0, 1, 2, 3, 4, 5].map(i => line(`${40 + i * 26} 20V4`) + text(40 + i * 26, -4, `t_${i + 1}`, {s: 12})).join('') + text(-10, 8, 'y', I) + text(202, 25, '0 V', {...S, ...T}) : k === 3 ? line('0 2H196', 'bold') + text(202, 7, '5 V', {...S, ...T}) :
+        path(k === 2 ? 'M0 20H40V0H92V20H170V0H196' : 'M0 0H40V20H92V0H170V20H196', 'bold') + text(202, 4, '5 V', {...S, ...T}) + text(202, 25, '0 V', {...S, ...T})),
+        {1: 'y stays at 0 V throughout', 2: 'y is 0 V, rises to 5 V from t1 to t3, is 0 V until t6 and then 5 V', 3: 'y stays at 5 V throughout', 4: 'y is 5 V, falls to 0 V from t1 to t3, is 5 V until t6 and then 0 V'}[k], 1.05),
+    n21_40: s => svg([-10, -24, 236, s ? 128 : 116], rect(0, 0, 200, 22) + polygon([[40, 22], [47, 36], [33, 36]]) + line('20 11V58M160 11V58') + rect(1, 58, 40, 22, 'bg') + text(21, 74, '2 kg', T) + rect(148, 58, 24, 22, 'bg') + text(160, 74, 'm', I) + text(0, -7, '0', T) + text(18, -7, '20', T) + text(41, -7, '40', T) + text(160, -7, '160', T) + text(204, -7, 'cm', T) + (s ? arrow(100, 11, 100, 56) + text(100, 72, '0.5 kg', T) + text(100, -7, '100', T) : ''),
+      'A rod marked from 0 to 200 cm rests on a wedge at 40 cm. 2 kg hangs at 20 cm and m hangs at 160 cm' + (s ? '. The weight of the rod, 0.5 kg, acts at 100 cm' : ''), 1.3),
+    n21_41: () => svg([-6, -52, 234, 118], line('0 0H200') + path('M120 -42Q142 0 120 42Q98 0 120 -42Z', 'bg') + line('98 0H142') + line('200 -44V44', 'bold') + Array.from({length: 11}, (_, i) => line(`200 ${-36 + i * 8}l7 -7`, 'thin')).join('') + dot(0, 0, 2.6) + dim(0, 56, 119, 56, '60 cm', T) + dim(121, 56, 200, 56, '40 cm', T), 'A point object 60 cm to the left of a convex lens, and a plane mirror 40 cm to the right of it', 1.2),
+    n21_49: () => svg([-14, -54, 284, 112], resistor(8, 0, 92, 0) + arrow(8, 0, 24, 0) + line('92 0L112 -28M92 0L112 28M192 -28L212 0L192 28M212 0H252') + resistor(112, -28, 192, -28) + resistor(112, 28, 192, 28) + arrow(112, -28, 130, -28, {head: 6}) + arrow(112, 28, 130, 28, {head: 6}) + circle(5, 0, 3, 'bg') + circle(255, 0, 3, 'bg') + text(4, 20, 'A', I) + text(255, 20, 'B', I) + text(24, 20, 'i_1', I) + text(52, -13, 'r_1', I) + text(120, -38, 'i_2', I) + text(154, -38, 'r_2', I) + text(120, 50, 'i_3', I) + text(154, 50, 'r_3', I), 'From A the current i1 goes through r1, then splits into i2 through r2 and i3 through r3, which join again before B', 1.15),
+    /* ---- chemistry ---- */
+    n21_60: pe,
+    n21_63: boyle,
+    n21_82: k => { const P = zigzag, d = {1: 3, 2: 6, 3: 2, 4: 4}[k], seg = (i, a = P[i], b = P[i + 1]) => { if (i !== d) return line(`${a.join(' ')}L${b.join(' ')}`); const l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = n((b[1] - a[1]) / l * 2.2), y = n(-(b[0] - a[0]) / l * 2.2); return line(`${n(a[0] + x)} ${n(a[1] + y)}L${n(b[0] + x)} ${n(b[1] + y)}M${n(a[0] - x)} ${n(a[1] - y)}L${n(b[0] - x)} ${n(b[1] - y)}`); }, me = k === 2 ? 4 : 5;
+      return svg([-32, -36, 140, 102], group('translate(0 0)', P.slice(0, 9).map((_, i) => seg(i)).join('') + line(`73 0V-28M${P[me].join(' ')}l-24 ${k === 2 ? -14 : 14}`)), {1: 'Ten-carbon chain with methyl groups on carbons 2 and 6 and a double bond between carbons 4 and 5', 2: 'Ten-carbon chain with methyl groups on carbons 2 and 5 and a double bond between carbons 7 and 8', 3: 'Ten-carbon chain with methyl groups on carbons 2 and 6 and a double bond between carbons 3 and 4', 4: 'Ten-carbon chain with methyl groups on carbons 2 and 6 and a double bond between carbons 5 and 6'}[k], 1.1); },
+    /* ---- biology ---- */
+    n21_122: () => svg([-8, -34, 316, 62], text(2, 5, '(a)', S) + path('M46 6C30 22 24 -26 44 -14') + arrow(43, -14.6, 46, -12) + text(66, 5, 'DNA') + arrow(90, 0, 142, 0) + text(114, -10, '(b)') + text(170, 5, 'mRNA') + arrow(200, 0, 252, 0) + text(224, -10, '(c)') + text(276, 5, '(d)'), '(a) is an arrow from DNA back to DNA. DNA gives mRNA by (b). mRNA gives (d) by (c)', 1.15),
+    n21_138: k => { const F = {a: ['%', 'K_{(5)}', 'C_{1+2+(2)}', 'A_{(9)+1}', 'G_1'], b: ['+', 'K_{(5)}', 'C_{(5)}', 'A_5', 'G_2'], c: ['+', 'P_{(3+3)}', 'A_{3+3}', 'G_{(3)}'], d: ['+', 'K_{2+2}', 'C_4', 'A_{2+4}', 'G_{(2)}']}[k], join = {b: [2, 3], c: [1, 2]}[k];
+      let x = 34, b = F[0] === '%' ? text(5, 5, '%') : circle(5, 0, 5.5) + line('-.5 0H10.5M5 -5.5V5.5'); b += sex(19, 1); const at = [];
+      F.slice(1).forEach(t => { at.push(x); b += text(x, 5, t, S); if (t[0] === 'G') b += line(`${x} 8.5H${x + 11}`, 'thin'); x += wide(t[0]) + (wide(t) - wide(t[0])) * 1.02 + 3; });
+      if (join) { const [p, q] = join.map(i => at[i - 1] + 5.5); b += path(`M${n(p)} -9Q${n((p + q) / 2)} -20 ${n(q)} -9`); }
+      return svg([-4, -22, x + 8, 42], b, {a: 'Zygomorphic, bisexual, K(5) C1+2+(2) A(9)+1 G1 superior', b: 'Actinomorphic, bisexual, K(5) C(5) A5 with the stamens joined to the petals, G2 superior', c: 'Actinomorphic, bisexual, P(3+3) A3+3 with the stamens joined to the perianth, G(3) superior', d: 'Actinomorphic, bisexual, K2+2 C4 A2+4 G(2) superior'}[k], 1.1); }
+  };
+})());
+/* end of 2021-M4 */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const words = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
 const done = new Map();   // each formula is typeset once
