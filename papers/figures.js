@@ -2788,6 +2788,39 @@ Object.assign(FIGS, (() => {
   };
 })());
 /* end of 2021-M4 */
+/* Paper 2019-R3 */
+Object.assign(FIGS, (() => {
+  const {svg, path, line, circle, dot, arrow, text, resistor, benzene, dbond} = Fig;
+  const S = {a: 'start'}, E = {a: 'end'}, I = {i: 1}, T = {s: 13};
+  const loop = k => svg([-14, -14, 238, 206], line('34 20H0V148M150 20H196V148M34 20V84M150 20V84') + D.cell(0, 148, 196, 148) + resistor(34, 20, 150, 20) + (k === 1 ? line('34 84H150') + D.meter(92, 84, 'V_1', 13) : resistor(34, 84, 100, 84) + line('100 84H150') + D.meter(122, 84, 'V_2', 13) + text(67, 68, '10 Ω', T)) +
+    D.meter(196, 84, 'A_' + k, 13) + arrow(150, 20, 180, 20) + text(172, 10, 'i_' + k, I) + text(92, 4, '10 Ω', T) + text(98, 172, '10 V', T) + text(98, 189, 'Circuit ' + k, T),
+    k === 1 ? 'Circuit 1: a 10 V battery, a 10 ohm resistor and the ammeter A1 in series, carrying i1. The voltmeter V1 is across the resistor' : 'Circuit 2: a 10 V battery, a 10 ohm resistor and the ammeter A2 in series, carrying i2. Across the resistor is a branch with another 10 ohm and the voltmeter V2 in series', 1.15);
+  /* oxygen atoms joined to three Br atoms: 2 = double bond, 1 = single bond to O−. Order: left, upper left, lower left, middle up, middle down, right, upper right, lower right */
+  const O8 = [[-1, 0, 0], [-.55, -1, 0], [-.55, 1, 0], [0, -1, 48], [0, 1, 48], [1, 0, 96], [.55, -1, 96], [.55, 1, 96]];
+
+  return {
+    /* ---- physics ---- */
+    n19_5: () => loop(1) + loop(2),
+    n19_9: k => svg([-26, -92, 158, 116], line('0 -88V0H118') + {1: () => line('0 0L52 -64H112', 'bold') + line('52 0V-64', 'dash'), 2: () => line('0 -64H52', 'bold') + line('52 0V-64', 'dash'), 3: () => line('52 0V-64', 'bold'), 4: () => line('0 0L52 -64', 'bold') + line('52 0V-64', 'dash')}[k]() + (k > 1 ? path('M52 -64C55 -32 66 -18 104 -12', 'bold') : '') + text(-13, -70, 'B', I) + text(54, 17, 'R', I) + text(108, 17, 'd', I),
+      'B against d: ' + {1: 'a straight line from the origin up to d = R, then level', 2: 'level up to d = R, then a falling curve', 3: 'zero up to d = R, where it jumps up, then a falling curve', 4: 'a straight line from the origin up to d = R, then a falling curve'}[k], 1.1),
+    n19_11: () => svg([-10, -14, 216, 208], line('130 6V12M130 50V68H140V88H130V96M130 134V166M44 36H130M0 36H22M0 36V142H18M40 142H130') + resistor(130, 12, 130, 50) + resistor(130, 96, 130, 134) + line('24.5 33.5L38 24M20.5 139.5L34 130') + circle(22, 36, 3, 'bg') + circle(18, 142, 3, 'bg') + dot(130, 6, 3) +
+      circle(140, 78, 8, 'bg') + line('140 68V72q-5 3 0 6q-5 3 0 6V88') + line('114 166H146M119 172H141M124 178H136M128 184H132') + text(138, 9, '+6 V', {...S, ...T}) + text(144, 36, 'R', {...S, ...I}) + text(144, 120, 'R', {...S, ...I}) + text(154, 83, 'LED (Y)', {...S, ...T}) + text(44, 22, '0', T) + text(40, 128, '0', T) + text(20, 57, 'A', T) + text(44, 57, '1', T) + text(16, 163, 'B', T) + text(40, 163, '1', T),
+      'From +6 V a resistor R, an LED marked Y and another resistor R lead to earth. The switches A and B, in series with each other, are joined from the point above the LED to the earth side. Each switch is 0 when open and 1 when closed', 1.2),
+    n19_22: () => svg([-58, -92, 182, 146], circle(0, 0, 46) + arrow(0, 0, 0, -84) + arrow(0, 0, 92, 0) + dot(0, -46, 2.8) + arrow(31.2, -33.8, 33.8, -31.2, {head: 8}) + D.both(1, 9, 45, 9, {head: 5, cls: 'thin'}) + text(23, 26, '3 m', T) + text(-11, -76, 'y', I) + text(100, 5, 'x', I) + text(6, -54, 'P (t = 0)', {...S, ...T}) + text(44, -32, 'T = 4 s', {...S, ...T}),
+      'A circle of radius 3 m centred at the origin. At t = 0 the particle P is at the top, on the y-axis. It moves clockwise with T = 4 s', 1.25),
+    n19_31: () => svg([-12, -34, 184, 212], [16, 62, 108].map(y => D.coil(0, y, 80, y) + D.coil(80, y, 160, y)).join('') + line('0 16V146M160 16V146M80 16V108') + D.cell(0, 146, 160, 146) + D.both(1, -22, 79, -22) + D.both(81, -22, 159, -22) + text(40, -4, 'A') + text(120, -4, 'B') + text(81, 172, 'E', I),
+      'Section A has three bulbs in parallel and section B has three bulbs in parallel. The two sections are in series across the source E', 1.2),
+    n19_44: () => svg([-24, -14, 158, 144], arrow(0, 104, 0, 2) + arrow(0, 0, 98, 103) + arrow(100, 104, 3, 104) + text(-12, 6, 'P') + text(-12, 114, 'R') + text(111, 114, 'Q'), 'Triangle PQR with arrows from P to Q, from Q to R and from R to P', 1.15),
+    /* ---- chemistry ---- */
+    n19_70: () => svg([-4, -38, 290, 86], text(0, 5, 'H_3C–C≡C–CH_3', S) + arrow(114, 0, 158, 0) + dbond(208, 0, 238, 0) + line('208 0L195 -16M208 0L195 16M238 0L251 -16M238 0L251 16') + text(192, -17, 'H_3C', E) + text(192, 28, 'H', E) + text(254, -17, 'CH_3', S) + text(254, 28, 'H', S) + text(223, 44, 'cis-2-butene', T), 'H3C–C≡C–CH3 gives cis-2-butene, with both CH3 groups on the same side of the double bond', 1.15),
+    n19_71: () => svg([-26, -56, 116, 112], benzene(0, 0, 22) + line('19 -11L42 -20L52 -8M19 11L42 20L52 8') + dbond(42, -20, 46, -35) + dbond(42, 20, 46, 35) + text(48, -41, 'O') + text(48, 51, 'O') + text(49, 5, 'NH', S), 'Phthalimide: a benzene ring joined to a five-membered ring with C=O, NH and C=O', 1.15),
+    n19_84: k => { const v = ['22211122', '22222222', '22221121', '12122211'][k - 1];
+      return svg([-52, -44, 200, 88], line('13 0H35M61 0H83') + [0, 48, 96].map(x => text(x, 5, 'Br')).join('') + O8.map(([a, b, x], i) => { const two = v[i] === '2', p = b ? [x + a * 14, b * 12, x + a * 27, b * 23] : [x + a * 13, 0, x + a * 29, 0], t = two ? 'O' : a < 0 ? '^−O' : 'O^−', q = b ? [x + a * 36, b * 32 + 5] : [x + a * 32, 5];
+        return (two ? dbond(...p) : line(`${p[0]} ${p[1]}L${p[2]} ${p[3]}`)) + text(q[0] - (a < 0 && b ? -6 : a > 0 && b ? 6 : b ? 5.5 : 0), q[1], t, a < 0 ? E : S); }).join(''),
+        'Three Br atoms in a row, joined to three, two and three O atoms. ' + (k === 2 ? 'All are Br=O double bonds with no charge' : {1: 'Both O atoms on the middle Br and one on the right Br are O− with single bonds', 3: 'One O on the middle Br and two on the right Br are O− with single bonds', 4: 'Two O atoms on the left Br and two on the right Br are O− with single bonds'}[k]), 1.15); }
+  };
+})());
+/* end of 2019-R3 */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const words = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
 const done = new Map();   // each formula is typeset once
