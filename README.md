@@ -13,6 +13,7 @@ rivalry/                the Rivalry page; api.js talks to the backend, sample.js
 lock.js                 the closed page after a fall in Rivalry
 study-core.js           Study rules: sessions, targets, productivity, weekly awards
 study.js, study.css     the Study page and the session log
+ui.js, ui.css           the look of Today, the menu, messages, Ctrl K, solution rows and the first screen; no rules in it
 mastery.js, star.js     Mastered rules and star
 options.js, timing.js   option order, question timers
 neet-syllabus.js        NEET (UG) 2026 chapters
@@ -25,3 +26,7 @@ New papers: give every question `ch` (a chapter title from `neet-syllabus.js`) a
 Published on every push to `main`.
 
 Without an address in `prime.js` the login button opens the app only on this computer (localhost), and Rivalry shows a made-up pair. Once there is an address, both use it. The backend answers `rv_load_progress` with `not registered` for an address that is not on the list and `not a member` for one that has not joined yet.
+
+## Credits
+
+- The look in `ui.css` and `ui.js` is inspired by [OpenSourceUI](https://opensourceui.in) by Bidyut Kundu, written again for this app.
